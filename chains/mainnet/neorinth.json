@@ -1,0 +1,18 @@
+{
+  "chain_name": "neorinth",
+  "api": [{ "provider": "Neorinth", "address": "https://api.neorinth.io" }],
+  "rpc": [{ "provider": "Neorinth", "address": "https://rpc.neorinth.io" }],
+  "coingecko": "",
+  "snapshot_provider": "",
+  "sdk_version": "0.55.2",
+  "coin_type": "60",
+  "min_tx_fee": "1000000000000000",
+  "addr_prefix": "neorinth",
+  "logo": "/neorinth.svg",
+  "registry_name": "Neorinth",
+  "keplr_features": ["eth-address-gen", "eth-key-sign"],
+  "keplr_price_step": { "low": 5000000000, "average": 7500000000, "high": 10000000000 },
+  "assets": [
+    { "base": "aneorinth", "symbol": "NEORINTH", "exponent": "18", "coingecko_id": "", "logo": "/neorinth.svg" }
+  ]
+}

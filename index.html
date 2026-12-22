@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png" />
+    <link rel="icon" type="image/svg+xml" href="/neorinth.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Neorinth Explorer</title>
+    <meta
+      name="description"
+      content="Blocks, transactions, validators, staking and governance of the Neorinth blockchain"
+    />
+    <link rel="stylesheet" type="text/css" href="/loader.css" />
+    <script src="/icons.js"></script>
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: https://api.neorinth.io https://rpc.neorinth.io wss://rpc.neorinth.io https://evm.neorinth.io; object-src 'none'; base-uri 'self'"
+    />
+  </head>
+  <body>
+    <div id="app">
+      <div id="loading-bg">
+        <div class="loading-logo">
+          <img src="/neorinth.svg" width="72" height="72" alt="Neorinth" />
+        </div>
+        <div class="pre-loading">
+          <div class="effect-1 effects"></div>
+          <div class="effect-2 effects"></div>
+          <div class="effect-3 effects"></div>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
