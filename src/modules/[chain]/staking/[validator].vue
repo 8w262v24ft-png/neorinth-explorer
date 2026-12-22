@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { safeUrl } from '@/libs/safe';
 import { parseCoins } from '@cosmjs/stargate';
 import {
   useBankStore,
@@ -250,8 +251,10 @@ function mapDelegators(messages: any[]) {
                   >{{ $t('staking.website') }}:
                 </span>
                 <a
-                  :href="v?.description?.website || '#'"
-                  :class="v?.description?.website ? 'cursor-pointer' : 'cursor-default'"
+                  :href="safeUrl(v?.description?.website)"
+                  target="_blank"
+                  rel="noopener noreferrer nofollow"
+                  :class="safeUrl(v?.description?.website) ? 'cursor-pointer' : 'cursor-default'"
                 >
                   {{ v.description?.website || '-' }}
                 </a>

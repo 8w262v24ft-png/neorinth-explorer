@@ -2,6 +2,7 @@
 import { isBech32Address } from '@/libs/utils';
 import { useBlockchain, useFormatter } from '@/stores';
 import MdEditor from 'md-editor-v3';
+import { sanitizeHtml } from '@/libs/safe';
 import { computed, ref } from 'vue';
 
 import { fromBase64, toHex } from '@cosmjs/encoding';
@@ -44,7 +45,7 @@ const isConvertable = computed(() => {
 });
 </script>
 <template>
-  <MdEditor no-mermaid no-katex no-prettier no-iconfont v-if="isMD()" :model-value="format.multiLine(value)" previewOnly class="md-editor-recover"></MdEditor>
+  <MdEditor no-mermaid no-katex no-prettier no-iconfont v-if="isMD()" :sanitize="sanitizeHtml" :model-value="format.multiLine(value)" previewOnly class="md-editor-recover"></MdEditor>
   <span v-else-if="isAddress()" class="flex">
     <RouterLink :to="`/${chainStore.chainName}/account/${text}`">{{ text }}</RouterLink>
   </span>
