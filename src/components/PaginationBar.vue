@@ -37,14 +37,12 @@ function gotoPage(pageNum: number) {
 </script>
 <template>
   <div class="my-5 text-center">
-    <div v-if="total && limit" class="btn-group">
+    <div v-if="total && limit" class="join">
       <button
         v-for="{ page, color } in pages"
         :key="page"
-        class="btn bg-base-200 text-base-content/70 hover:text-primary-content border-none"
-        :class="{
-          '!btn-primary': color === 'btn-primary',
-        }"
+        class="btn join-item border-none"
+        :class="color === 'btn-primary' ? 'btn-primary' : 'bg-base-200 text-base-content/70 hover:bg-primary hover:text-primary-content'"
         @click="gotoPage(page)"
       >
         {{ page }}

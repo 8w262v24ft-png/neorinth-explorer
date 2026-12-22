@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { toBase64, toHex } from '@cosmjs/encoding';
-import { computed } from '@vue/reactivity';
-import { ref } from 'vue';
+import { Icon } from '@iconify/vue';
+import { computed, ref } from 'vue';
 
 const props = defineProps(['value']);
 const format = ref('base64');
@@ -13,5 +13,5 @@ function change() {
 }
 </script>
 <template>
-  <span>{{ text }} <VIcon size="12" icon="mdi-cached" @click="change()" /></span>
+  <span>{{ text }} <Icon icon="mdi-cached" class="inline cursor-pointer" @click="change()" /></span>
 </template>

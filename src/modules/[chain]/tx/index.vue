@@ -10,26 +10,27 @@ const tab = ref('recent');
 
 const chainStore = useBlockchain();
 
-const hashReg = /^[A-Z\d]{64}$/;
+const hashReg = /^[A-F\d]{64}$/i;
 const hash = ref('');
 const current = chainStore?.current?.chainName || '';
 onMounted(() => {
   tab.value = String(vueRouters.currentRoute.value.query.tab || 'recent');
 });
 function search() {
-  if (hashReg.test(hash.value)) {
-    vueRouters.push({ path: `/${current}/tx/${hash.value}` });
+  const value = hash.value.trim();
+  if (hashReg.test(value)) {
+    vueRouters.push({ path: `/${current}/tx/${value.toUpperCase()}` });
   }
 }
 </script>
 <template>
   <div>
-    <div class="tabs tabs-boxed bg-transparent mb-4">
+    <div class="tabs tabs-box bg-transparent mb-4">
       <a class="tab text-gray-400 uppercase" :class="{ 'tab-active': tab === 'recent' }" @click="tab = 'recent'">{{
         $t('block.recent')
       }}</a>
       <a class="tab text-gray-400 uppercase" :class="{ 'tab-active': tab === 'search' }" @click="tab = 'search'"
-        >Search</a
+        >{{ $t('ui.search') }}</a
       >
     </div>
 
@@ -39,12 +40,14 @@ function search() {
 
     <div v-show="tab === 'search'" class="bg-base-100 rounded overflow-x-auto">
       <div class="p-4">
-        <div class="form-control">
+        <div class="flex flex-col">
           <input
             v-model="hash"
             type="text"
-            class="input input-bordered"
-            placeholder="Search by Tx Hash"
+            class="input w-full"
+            :placeholder="$t('ui.hash_input')"
+            :aria-label="$t('ui.hash_input')"
+            @keyup.enter="search"
             @blur="search"
           />
         </div>

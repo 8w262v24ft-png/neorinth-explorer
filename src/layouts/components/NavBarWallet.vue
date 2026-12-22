@@ -23,8 +23,8 @@ async function copyAdress(address: string) {
 }
 const tipMsg = computed(() => {
   return showCopyToast.value === 2
-    ? { class: 'error', msg: 'Copy Error!' }
-    : { class: 'success', msg: 'Copy Success!' };
+    ? 'ui.copy_failed'
+    : 'ui.copied';
 });
 </script>
 
@@ -32,7 +32,7 @@ const tipMsg = computed(() => {
   <div class="dropdown dropdown-hover dropdown-end">
     <label
       tabindex="0"
-      class="btn btn-sm btn-primary m-1 lowercase truncate !inline-flex text-xs md:!text-sm"
+      class="btn btn-sm btn-primary m-1 truncate !inline-flex text-xs md:!text-sm"
     >
       <Icon icon="mdi:wallet" />
       <span class="ml-1 hidden md:!block"> {{ walletStore.shortAddress || 'Wallet' }}</span>
@@ -65,19 +65,19 @@ const tipMsg = computed(() => {
           <div
             class="block py-2 px-2 hover:!bg-base-200 rounded cursor-pointer"
           >
-            Accounts
+            {{ $t('ui.accounts') }}
           </div>
         </RouterLink>
         <RouterLink to="/wallet/portfolio">
           <div
             class="block py-2 px-2 hover:!bg-base-200 rounded cursor-pointer"
           >
-            Portfolio
+            {{ $t('portfolio.title') }}
           </div>
         </RouterLink>
         <div class="divider mt-1 mb-1"></div>
         <div class="flex items-center justify-between py-2 px-2 text-sm">
-          <span class="text-xs">Persist session</span>
+          <span class="text-xs">{{ $t('ui.persist') }}</span>
           <input
             type="checkbox"
             class="toggle toggle-xs"
@@ -90,21 +90,21 @@ const tipMsg = computed(() => {
           v-if="walletStore.currentAddress"
           class="block py-2 px-2 hover:bg-active rounded cursor-pointer"
           @click="walletStore.disconnect()"
-          >Disconnect</a
+          >{{ $t('ui.disconnect') }}</a
         >
       </div>
     </div>
     <div class="toast" v-show="showCopyToast === 1">
       <div class="alert alert-success">
         <div class="text-xs md:!text-sm">
-          <span>{{ tipMsg.msg }}</span>
+          <span>{{ $t(tipMsg) }}</span>
         </div>
       </div>
     </div>
     <div class="toast" v-show="showCopyToast === 2">
       <div class="alert alert-error">
         <div class="text-xs md:!text-sm">
-          <span>{{ tipMsg.msg }}</span>
+          <span>{{ $t(tipMsg) }}</span>
         </div>
       </div>
     </div>

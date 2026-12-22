@@ -2,11 +2,10 @@
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Icon } from '@iconify/vue';
-import { useBaseStore, useBlockchain, useDashboard, useWalletStore } from '@/stores';
-import { connect, errorText, type WalletName } from './wallets';
+import { useBlockchain, useDashboard, useWalletStore } from '@/stores';
+import { CHAIN_ID, connect, errorText, type WalletName } from './wallets';
 
 const { t } = useI18n();
-const base = useBaseStore();
 const chainStore = useBlockchain();
 const walletStore = useWalletStore();
 const chain = computed(() => chainStore.current || Object.values(useDashboard().chains)[0]);
@@ -32,7 +31,7 @@ async function run() {
   busy.value = true;
   error.value = '';
   try {
-    const cosmosAddress = await connect(selected.value, chain.value, base.currentChainId || 'neorinth-1');
+    const cosmosAddress = await connect(selected.value, chain.value, CHAIN_ID);
     walletStore.setConnectedWallet({ wallet: selected.value, cosmosAddress, hdPath: chainStore.defaultHDPath });
     open.value = false;
   } catch (e) {

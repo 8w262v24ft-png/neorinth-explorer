@@ -171,6 +171,7 @@ const gwei = (v: number) => `${(v / 1e9).toLocaleString('en-US', { maximumFracti
 </template>
 
 <style scoped>
+@reference '../../../style.css';
 .blocks th {
   @apply bg-base-200 text-secondary font-medium text-left whitespace-nowrap px-3 py-3;
 }

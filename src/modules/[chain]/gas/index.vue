@@ -167,6 +167,7 @@ const gwei = (v: number) => formatValue(v / 1e9, 'gwei');
   </div>
 </template>
 <style scoped>
+@reference '../../../style.css';
 .cell {
   @apply font-medium px-3 py-3;
 }

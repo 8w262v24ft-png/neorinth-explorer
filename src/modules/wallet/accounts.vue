@@ -184,11 +184,11 @@ async function loadBalances(chainName: string, endpoint: string, address: string
     <div class="overflow-x-auto w-full rounded-md">
       <div class="flex flex-wrap justify-between bg-base-100 p-5">
         <div class="min-w-0">
-          <h2 class="text-2xl font-bold leading-7 sm:!truncate sm:!text-3xl sm:!tracking-tight">Accounts</h2>
+          <h2 class="text-2xl font-bold leading-7 sm:!truncate sm:!text-3xl sm:!tracking-tight">{{ $t('ui.accounts') }}</h2>
           <div class="mt-1 flex flex-col sm:!mt-0 sm:!flex-row sm:!flex-wrap sm:!space-x-6">
             <div class="mt-2 items-center text-sm text-base-content/70 hidden md:!flex">
               <svg
-                class="mr-1.5 h-5 w-5 flex-shrink-0 text-base-content/60"
+                class="mr-1.5 h-5 w-5 shrink-0 text-base-content/60"
                 viewBox="0 0 20 20"
                 fill="currentColor"
                 aria-hidden="true"
@@ -202,13 +202,13 @@ async function loadBalances(chainName: string, endpoint: string, address: string
                   d="M3 15.055v-.684c.126.053.255.1.39.142 2.092.642 4.313.987 6.61.987 2.297 0 4.518-.345 6.61-.987.135-.041.264-.089.39-.142v.684c0 1.347-.985 2.53-2.363 2.686a41.454 41.454 0 01-9.274 0C3.985 17.585 3 16.402 3 15.055z"
                 />
               </svg>
-              Manage all your assets in one page
+              {{ $t('ui.assets_page') }}
             </div>
           </div>
         </div>
         <div class="flex flex-col text-right">
-          <span>Total Value</span>
-          <span class="text-xl text-success font-bold">${{ format.formatNumber(totalValue, '0,0.[00]') }}</span>
+          <span>{{ $t('ui.total_value') }}</span>
+          <span class="text-xl text-success font-bold">${{ format.formatNumber(totalValue, '0,0.[00]') || 0 }}</span>
           <span class="text-sm" :class="format.color(totalChange)">{{
             format.formatNumber(totalChange, '+0,0.[00]')
           }}</span>
@@ -264,7 +264,7 @@ async function loadBalances(chainName: string, endpoint: string, address: string
               <div class="font-bold">{{ key }}</div>
             </div>
             <div class="dropdown">
-              <label tabindex="0" class="cursor-pointer">{{ subaccounts.length }} addresses</label>
+              <label tabindex="0" class="cursor-pointer">{{ $t('ui.addresses', { n: subaccounts.length }) }}</label>
               <ul tabindex="0" class="-left-14 dropdown-content menu p-2 shadow bg-base-200 rounded-box z-50">
                 <li v-for="x in subaccounts">
                   <a>
@@ -273,14 +273,14 @@ async function loadBalances(chainName: string, endpoint: string, address: string
                       >{{ x.account.chainName }} <br />
                       <span class="text-xs font-normal sm:w-16 sm:overflow-hidden">{{ x.account.address }}</span>
                     </span>
-                    <label class="btn btn-xs !btn-error" @click="removeAddress(x.account.address)">Remove</label>
+                    <label class="btn btn-xs !btn-error" @click="removeAddress(x.account.address)">{{ $t('ui.remove') }}</label>
                   </a>
                 </li>
               </ul>
             </div>
           </div>
         </div>
-        <div class="p-4 bg-base-200 mt-2">Delegations</div>
+        <div class="p-4 bg-base-200 mt-2">{{ $t('account.delegations') }}</div>
         <div>
           <ul class="!menu w-full">
             <div v-for="x in subaccounts">
@@ -313,7 +313,7 @@ async function loadBalances(chainName: string, endpoint: string, address: string
             </div>
           </ul>
         </div>
-        <div class="p-4 bg-base-200">Balances</div>
+        <div class="p-4 bg-base-200">{{ $t('ui.balances') }}</div>
         <div>
           <ul class="!menu w-full">
             <div v-for="s in subaccounts">
@@ -346,7 +346,7 @@ async function loadBalances(chainName: string, endpoint: string, address: string
       <div class="text-center bg-base-100 rounded-md my-4 p-4">
         <a
           href="#address-modal"
-          class="inline-flex items-center ml-3 rounded-md bg-base-100 px-3 py-2 text-sm font-semibold text-base-content shadow-sm ring-1 ring-inset ring-base-300 hover:bg-active"
+          class="inline-flex items-center ml-3 rounded-md bg-base-100 px-3 py-2 text-sm font-semibold text-base-content shadow-xs ring-1 ring-inset ring-base-300 hover:bg-active"
         >
           <svg class="-ml-0.5 mr-1.5 h-5 w-5 text-base-content/60" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
             <path
@@ -356,7 +356,7 @@ async function loadBalances(chainName: string, endpoint: string, address: string
               d="M11.603 7.963a.75.75 0 00-.977 1.138 2.5 2.5 0 01.142 3.667l-3 3a2.5 2.5 0 01-3.536-3.536l1.225-1.224a.75.75 0 00-1.061-1.06l-1.224 1.224a4 4 0 105.656 5.656l3-3a4 4 0 00-.225-5.865z"
             />
           </svg>
-          Import Address
+          {{ $t('ui.import') }}
         </a>
       </div>
     </div>
@@ -368,23 +368,23 @@ async function loadBalances(chainName: string, endpoint: string, address: string
           class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2"
           >✕</a
         >
-        <h3 class="font-bold text-lg mb-2">Derive Account From Address</h3>
+        <h3 class="font-bold text-lg mb-2">{{ $t('ui.derive') }}</h3>
         <div>
           <label class="my-2">
             <input
               v-model="sourceAddress"
-              class="input input-bordered w-full input-sm"
-              placeholder="Input an address"
+              class="input w-full input-sm"
+              :placeholder="$t('ui.input_address')"
               @change="importStep = 'step2'"
             />
-            <input v-model="sourceHdPath" class="input input-bordered w-full input-sm" placeholder="m/44/118/0'/0/0" />
+            <input v-model="sourceHdPath" class="input w-full input-sm" placeholder="m/44/118/0'/0/0" />
           </label>
         </div>
         <div
           v-show="importStep === 'step2'"
           class="py-4 max-h-72 overflow-y-auto"
         >
-          <table class="table table-compact">
+          <table class="table table-sm">
             <tr v-for="acc in availableAccount">
               <td>
                 <div class="flex items-center space-x-2">
@@ -425,7 +425,7 @@ async function loadBalances(chainName: string, endpoint: string, address: string
             href="#"
             class="btn btn-primary btn-sm"
             @click="importStep = 'step1'"
-            >Close</a
+            >{{ $t('ui.close') }}</a
           >
         </div>
       </div>

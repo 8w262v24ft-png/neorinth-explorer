@@ -574,8 +574,8 @@ function mapDelegators(messages: any[]) {
 
     <div class="mt-5 bg-base-100 shadow rounded p-4">
       <div class="text-lg mb-4 font-semibold">
-        <div class="tabs tabs-boxed bg-transparent">
-          <span class="mr-10">Voting Power Events: </span>
+        <div class="tabs tabs-box bg-transparent">
+          <span class="mr-10">{{ $t('ui.power_events') }}</span>
           <a
             class="tab text-base-content/60"
             :class="{ 'tab-active': selectedEventType === EventType.Delegate }"

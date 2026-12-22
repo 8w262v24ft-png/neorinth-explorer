@@ -5,7 +5,7 @@ const props = defineProps(['value']);
 </script>
 <template>
   <div class="overflow-auto">
-    <table class="table table-compact w-full text-sm">
+    <table class="table table-sm w-full text-sm">
       <tbody>
         <tr v-for="(v, k) of value">
           <td class="capitalize whitespace-break-spaces min-w-max">

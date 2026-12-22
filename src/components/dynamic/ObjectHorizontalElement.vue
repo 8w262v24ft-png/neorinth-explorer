@@ -10,9 +10,9 @@ const changeTab = (val: string) => {
 </script>
 <template>
   <div>
-    <div class="tabs">
+    <div class="tabs tabs-border">
       <a
-        class="tab tab-bordered text-base-content/60 capitalize"
+        class="tab text-base-content/60 capitalize"
         v-for="(item, index) of value"
         :value="index"
         :class="{ 'tab-active': tab === String(index) }"
@@ -21,9 +21,7 @@ const changeTab = (val: string) => {
       >
     </div>
     <div class="min-h-[25px] mt-4">
-      <div v-for="(v, k) of value" :value="k">
-        <DynamicComponent :value="v" v-show="tab === String(k)" />
-      </div>
+      <DynamicComponent :key="tab" :value="value[tab]" />
     </div>
   </div>
 </template>

@@ -19,8 +19,8 @@ const parts = computed(() => {
   const room = Math.max(0, max.value - rate.value);
   const down = Math.min(change.value, rate.value);
   const up = Math.min(change.value, room);
-  const grey = 'hsl(var(--bc) / 0.15)';
-  const green = 'hsl(var(--su))';
+  const grey = 'color-mix(in oklab, var(--color-base-content) 15%, transparent)';
+  const green = 'var(--color-success)';
   return [
     { label: '–', value: rate.value - down, color: grey },
     { label: '24h', value: down, color: green, opacity: 0.35 },

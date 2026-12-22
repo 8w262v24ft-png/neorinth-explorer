@@ -15,7 +15,6 @@ import {
 } from '.';
 import { useBlockModule } from '@/modules/[chain]/block/block';
 import { DEFAULT } from '@/libs';
-import { hexToRgb, rgbToHsl } from '@/libs/utils';
 
 export const useBlockchain = defineStore('blockchain', {
   state: () => {
@@ -56,17 +55,11 @@ export const useBlockchain = defineStore('blockchain', {
       const router = useRouter();
       const routes = router?.getRoutes() || [];
       if (this.current && routes) {
-        if (this.current?.themeColor) {
-          const { color } = hexToRgb(this.current?.themeColor);
-          const { h, s, l } = rgbToHsl(color);
-          const themeColor = h + ' ' + s + '% ' + l + '%';
-          document.body.style.setProperty('--p', `${themeColor}`);
-          // document.body.style.setProperty('--p', `${this.current?.themeColor}`);
+        // Eigene Farbe der Chain, sonst gilt die Farbe des Themes aus style.css
+        if (this.current.themeColor) {
+          document.body.style.setProperty('--color-primary', this.current.themeColor);
         } else {
-          // Fall back to the theme's primary rather than a duplicate of it. Setting
-          // it inline here beat `daisyui.themes`, so a configured primary never
-          // applied on any chain without its own theme_color.
-          document.body.style.removeProperty('--p');
+          document.body.style.removeProperty('--color-primary');
         }
         currNavItem = [
           {
@@ -144,17 +137,10 @@ export const useBlockchain = defineStore('blockchain', {
     },
 
     randomEndpoint(chainName: string): Endpoint | undefined {
-      const end = localStorage.getItem(`endpoint-${chainName}`);
-      if (end) {
-        return JSON.parse(end);
-      } else {
-        const all = this.current?.endpoints?.rest;
-        if (all) {
-          const rn = Math.random();
-          const endpoint = all[Math.floor(rn * all.length)];
-          return endpoint;
-        }
-      }
+      const all = this.current?.endpoints?.rest || [];
+      // A remembered address only counts while it is still configured
+      const saved = localStorage.getItem(`endpoint-${chainName}`) || '';
+      return all.find((x) => saved.includes(JSON.stringify(x.address))) || all[Math.floor(Math.random() * all.length)];
     },
 
     async randomSetupEndpoint() {

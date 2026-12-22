@@ -12,6 +12,7 @@ import type { Coin } from '@cosmjs/amino';
 import Countdown from '@/components/Countdown.vue';
 import { useQRCode } from '@vueuse/integrations/useQRCode';
 import { isOfacSanctionedEvm } from '@/libs/ofac';
+import { toEth } from '@/wallet/tx';
 
 const props = defineProps(['address', 'chain']);
 const addressQrCode = useQRCode(computed(() => String(props.address || '')));
@@ -38,18 +39,21 @@ const { t } = useI18n();
 onMounted(() => {
   loadAccount(props.address);
 });
+// Only the own token counts for the chart: amounts of different tokens cannot be added up
+const nativeAmount = (coin?: Coin) =>
+  coin?.denom === blockchain.current?.assets?.[0]?.base ? format.tokenAmountNumber(coin) : 0;
 const totalAmountByCategory = computed(() => {
   let sumDel = 0;
   delegations.value?.forEach((x) => {
-    sumDel += format.tokenAmountNumber(x.balance);
+    sumDel += nativeAmount(x.balance);
   });
   let sumRew = 0;
   rewards.value?.total?.forEach((x) => {
-    sumRew += format.tokenAmountNumber(x);
+    sumRew += nativeAmount(x);
   });
   let sumBal = 0;
   balances.value?.forEach((x) => {
-    sumBal += format.tokenAmountNumber(x);
+    sumBal += nativeAmount(x);
   });
   let sumUn = 0;
   unbonding.value?.forEach((x) => {
@@ -63,13 +67,13 @@ const totalAmountByCategory = computed(() => {
 // same colours as the icons in the list next to the chart
 const parts = computed(() =>
   [
-    ['account.balance', 'in'],
-    ['account.delegation', 'wa'],
-    ['account.rewards', 'su'],
-    ['account.unbonding', 'er'],
+    ['account.balance', 'info'],
+    ['account.delegation', 'warning'],
+    ['account.rewards', 'success'],
+    ['account.unbonding', 'error'],
   ].map(([label, color], i) => ({
     label: t(label),
-    color: `hsl(var(--${color}))`,
+    color: `var(--color-${color})`,
     value: totalAmountByCategory.value[i],
   }))
 );
@@ -97,6 +101,16 @@ const totalValue = computed(() => {
   return format.formatNumber(value, '0,0.00');
 });
 
+// neorinth1… and 0x… are two spellings of the same account
+function asEvmAddress(address: string): string | undefined {
+  if (EVM_ADDRESS_RE.test(address)) return address;
+  try {
+    return toEth(address);
+  } catch {
+    return undefined;
+  }
+}
+
 function loadAccount(address: string) {
   blockchain.rpc.getAuthAccount(address).then((x) => {
     account.value = x.account;
@@ -123,9 +137,10 @@ function loadAccount(address: string) {
   });
 
   ofacSanctioned.value = false;
-  if (EVM_ADDRESS_RE.test(address)) {
+  const evmAddress = asEvmAddress(address);
+  if (evmAddress) {
     // Best effort: never blocks or breaks the page; only a positive match is shown.
-    isOfacSanctionedEvm(address).then((listed) => {
+    isOfacSanctionedEvm(evmAddress).then((listed) => {
       if (props.address === address) ofacSanctioned.value = listed;
     });
   }
@@ -180,7 +195,7 @@ function mapAmount(events: { type: string; attributes: { key: string; value: str
         <button
           type="button"
           class="inline-flex relative w-11 h-11 rounded-md"
-          aria-label="Show address QR code"
+          :aria-label="$t('ui.show_qr')"
           @click="addressQrModal = true"
         >
           <div class="w-11 h-11 absolute rounded-md opacity-10 bg-primary"></div>
@@ -196,7 +211,7 @@ function mapAmount(events: { type: string; attributes: { key: string; value: str
             <button
               type="button"
               class="btn btn-ghost btn-xs shrink-0"
-              :aria-label="addressCopied ? 'Address copied' : 'Copy address'"
+              :aria-label="addressCopied ? $t('ui.copied') : $t('ui.copy_address')"
               @click="copyAddress"
             >
               <Icon :icon="addressCopied ? 'mdi-check' : 'mdi-content-copy'" class="text-sm" />
@@ -205,10 +220,10 @@ function mapAmount(events: { type: string; attributes: { key: string; value: str
           <div v-if="ofacSanctioned" class="mt-1">
             <span
               class="badge badge-error badge-sm gap-1"
-              title="Listed on the OFAC SDN list (source: github.com/0xB10C/ofac-sanctioned-digital-currency-addresses)"
+              :title="$t('ui.ofac_tip')"
             >
               <Icon icon="mdi-alert" class="h-3 w-3" />
-              OFAC sanctioned
+              {{ $t('ui.ofac') }}
             </span>
           </div>
         </div>
@@ -219,11 +234,11 @@ function mapAmount(events: { type: string; attributes: { key: string; value: str
     <div class="modal" role="dialog" aria-labelledby="address-qr-title">
       <div class="modal-box max-w-sm text-center">
         <div class="flex items-center justify-between">
-          <h2 id="address-qr-title" class="text-xl font-semibold">Account Address</h2>
+          <h2 id="address-qr-title" class="text-xl font-semibold">{{ $t('staking.account_addr') }}</h2>
           <button
             type="button"
             class="btn btn-circle btn-ghost btn-sm"
-            aria-label="Close"
+            :aria-label="$t('ui.close')"
             @click="addressQrModal = false"
           >
             ✕
@@ -235,7 +250,7 @@ function mapAmount(events: { type: string; attributes: { key: string; value: str
           <Icon :icon="addressCopied ? 'mdi-check' : 'mdi-content-copy'" class="shrink-0" />
         </button>
       </div>
-      <button type="button" class="modal-backdrop" aria-label="Close" @click="addressQrModal = false"></button>
+      <button type="button" class="modal-backdrop" :aria-label="$t('ui.close')" @click="addressQrModal = false"></button>
     </div>
 
     <!-- Assets -->
@@ -280,7 +295,7 @@ function mapAmount(events: { type: string; attributes: { key: string; value: str
                   {{ format.formatToken(balanceItem) }}
                 </div>
                 <div class="text-xs">
-                  {{ format.calculatePercent(format.tokenAmountNumber(balanceItem), totalAmount) }}
+                  {{ format.calculatePercent(nativeAmount(balanceItem), totalAmount) }}
                 </div>
               </div>
               <div class="text-xs truncate relative py-1 px-3 rounded-full w-fit text-primary mr-2">
@@ -299,7 +314,7 @@ function mapAmount(events: { type: string; attributes: { key: string; value: str
                   {{ format.formatToken(delegationItem?.balance) }}
                 </div>
                 <div class="text-xs">
-                  {{ format.calculatePercent(format.tokenAmountNumber(delegationItem?.balance), totalAmount) }}
+                  {{ format.calculatePercent(nativeAmount(delegationItem?.balance), totalAmount) }}
                 </div>
               </div>
               <div class="text-xs truncate relative py-1 px-3 rounded-full w-fit text-primary mr-2">
@@ -318,7 +333,7 @@ function mapAmount(events: { type: string; attributes: { key: string; value: str
                   {{ format.formatToken(rewardItem) }}
                 </div>
                 <div class="text-xs">
-                  {{ format.calculatePercent(format.tokenAmountNumber(rewardItem), totalAmount) }}
+                  {{ format.calculatePercent(nativeAmount(rewardItem), totalAmount) }}
                 </div>
               </div>
               <div class="text-xs truncate relative py-1 px-3 rounded-full w-fit text-primary mr-2">
@@ -368,7 +383,7 @@ function mapAmount(events: { type: string; attributes: { key: string; value: str
           <div
             class="mt-4 text-lg font-semibold mr-5 pl-5 border-t pt-4 text-right"
           >
-            {{ $t('account.total_value') }}: ${{ totalValue }}
+            {{ $t('account.total_value') }}: ${{ totalValue || 0 }}
           </div>
         </div>
       </div>
@@ -561,7 +576,7 @@ function mapAmount(events: { type: string; attributes: { key: string; value: str
                   <button
                     type="button"
                     class="btn btn-ghost btn-xs shrink-0"
-                    :aria-label="copiedTxHash === v.txhash ? 'Transaction hash copied' : 'Copy transaction hash'"
+                    :aria-label="copiedTxHash === v.txhash ? $t('ui.copied') : $t('ui.copy_hash')"
                     @click="copyTxHash(v.txhash)"
                   >
                     <Icon :icon="copiedTxHash === v.txhash ? 'mdi-check' : 'mdi-content-copy'" class="h-4 w-4" />
@@ -624,7 +639,7 @@ function mapAmount(events: { type: string; attributes: { key: string; value: str
                   <button
                     type="button"
                     class="btn btn-ghost btn-xs shrink-0"
-                    :aria-label="copiedTxHash === v.txhash ? 'Transaction hash copied' : 'Copy transaction hash'"
+                    :aria-label="copiedTxHash === v.txhash ? $t('ui.copied') : $t('ui.copy_hash')"
                     @click="copyTxHash(v.txhash)"
                   >
                     <Icon :icon="copiedTxHash === v.txhash ? 'mdi-check' : 'mdi-content-copy'" class="h-4 w-4" />
@@ -657,19 +672,19 @@ function mapAmount(events: { type: string; attributes: { key: string; value: str
             <template v-for="(value, key) in account" :key="key">
               <template v-if="key === 'pub_key' && value && typeof value === 'object' && typeof value.key === 'string'">
                 <tr>
-                  <td class="w-1/5 capitalize">Pub Key Type</td>
+                  <td class="w-1/5 capitalize">{{ $t('ui.key_type') }}</td>
                   <td>{{ value['@type'] }}</td>
                 </tr>
                 <tr>
-                  <td class="w-1/5 capitalize">Pub Key</td>
+                  <td class="w-1/5 capitalize">{{ $t('account.pub_key') }}</td>
                   <td>
                     <div class="flex items-center gap-2">
                       <span class="break-all">{{ value.key }}</span>
                       <button
                         type="button"
                         class="btn btn-ghost btn-xs shrink-0"
-                        :aria-label="publicKeyCopied ? 'Public key copied' : 'Copy public key'"
-                        :title="publicKeyCopied ? 'Copied' : 'Copy public key'"
+                        :aria-label="publicKeyCopied ? $t('ui.copied') : $t('ui.copy_key')"
+                        :title="publicKeyCopied ? $t('ui.copied') : $t('ui.copy_key')"
                         @click="copyPublicKey(value.key)"
                       >
                         <Icon :icon="publicKeyCopied ? 'mdi-check' : 'mdi-content-copy'" class="h-4 w-4" />
@@ -679,15 +694,15 @@ function mapAmount(events: { type: string; attributes: { key: string; value: str
                 </tr>
               </template>
               <tr v-else-if="key === 'address'">
-                <td class="w-1/5 capitalize">Address</td>
+                <td class="w-1/5 capitalize">{{ $t('account.address') }}</td>
                 <td>
                   <div class="flex items-center gap-2">
                     <span class="break-all">{{ value }}</span>
                     <button
                       type="button"
                       class="btn btn-ghost btn-xs shrink-0"
-                      :aria-label="addressCopied ? 'Address copied' : 'Copy address'"
-                      :title="addressCopied ? 'Copied' : 'Copy address'"
+                      :aria-label="addressCopied ? $t('ui.copied') : $t('ui.copy_address')"
+                      :title="addressCopied ? $t('ui.copied') : $t('ui.copy_address')"
                       @click="copyAddress"
                     >
                       <Icon :icon="addressCopied ? 'mdi-check' : 'mdi-content-copy'" class="h-4 w-4" />

@@ -23,18 +23,22 @@ export class BaseRestClient<R extends AbstractRegistry> {
     this.registry = registry;
     this.version = version || 'v0.40';
   }
-  async request<T>(request: Request<T>, args: Record<string, any>, query = '', adapter?: (source: any) => Promise<T>) {
-    let url = `${request.url.startsWith('http') ? '' : this.endpoint}${request.url}${query}`;
-    Object.keys(args).forEach((k) => {
-      url = url.replace(`{${k}}`, args[k] || '');
+  /** Values from the address bar or the chain must not lead to another path. */
+  private url(path: string, args: Record<string, any>, query: string) {
+    const filled = `${path}${query}`.replace(/\{(\w+)\}/g, (whole, key) => {
+      if (!(key in args)) return whole;
+      const value = String(args[key] || '');
+      if (value.split('/').some((part) => part === '.' || part === '..')) throw new Error('Invalid value in address');
+      return encodeURIComponent(value);
     });
+    return `${path.startsWith('http') ? '' : this.endpoint}${filled}`;
+  }
+  async request<T>(request: Request<T>, args: Record<string, any>, query = '', adapter?: (source: any) => Promise<T>) {
+    const url = this.url(request.url, args, query);
     return fetchData<T>(url, adapter || request.adapter);
   }
   async get<T>(request: Request<T>, args: Record<string, any>, query = '') {
-    let url = `${request.url.startsWith('http') ? '' : this.endpoint}${request.url}${query}`;
-    Object.keys(args).forEach((k) => {
-      url = url.replace(`{${k}}`, args[k] || '');
-    });
+    const url = this.url(request.url, args, query);
     return get(url);
   }
 }

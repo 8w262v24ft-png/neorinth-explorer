@@ -14,7 +14,12 @@ export function sanitizeHtml(html: string): string {
 
 /** Markdown text from the chain as clean HTML. */
 export function renderMarkdown(text: string): string {
-  return sanitizeHtml(marked.parse(text, { async: false, gfm: true, breaks: true }));
+  try {
+    return sanitizeHtml(marked.parse(text, { async: false, gfm: true, breaks: true }));
+  } catch {
+    // Text made to break the parser: show it as it is instead of hiding it
+    return `<p>${text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</p>`;
+  }
 }
 
 // Link to a website given on the chain: only http(s), everything else (javascript:, data: …) is no link.

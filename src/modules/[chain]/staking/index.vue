@@ -198,7 +198,7 @@ base.$subscribe((_, s) => {
 
     <div>
       <div class="flex items-center justify-between py-1">
-        <div class="tabs tabs-boxed bg-transparent">
+        <div class="tabs tabs-box bg-transparent">
           <a class="tab text-gray-400" :class="{ 'tab-active': tab === 'active' }" @click="tab = 'active'">{{
             $t('staking.active')
           }}</a>
@@ -229,7 +229,7 @@ base.$subscribe((_, s) => {
               <tr
                 v-for="({ v, rank, logo }, i) in list"
                 :key="v.operator_address"
-                class="hover:bg-base-200 "
+                class="hover:bg-base-200"
               >
                 <!-- 👉 rank -->
                 <td>

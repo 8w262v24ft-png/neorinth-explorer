@@ -43,7 +43,7 @@ function pageload(p: number) {
             <input
               v-model="ibcStore.connectionId"
               type="number"
-              class="input input-bordered w-40 join-item"
+              class="input w-40 join-item"
               min="0"
               :max="pageResponse.total || 0"
               :placeholder="`0~${pageResponse.total}`"

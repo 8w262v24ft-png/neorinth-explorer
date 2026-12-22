@@ -155,7 +155,7 @@ const fields = [
             :value="conf"
             readonly
             rows="14"
-            class="textarea textarea-bordered w-full mt-3 text-xs"
+            class="textarea w-full mt-3 text-xs"
             :aria-label="$t('wallet_setup.technical')"
           ></textarea>
         </details>

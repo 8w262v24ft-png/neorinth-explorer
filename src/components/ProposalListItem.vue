@@ -25,11 +25,11 @@ const statusMap: Record<string, string> = {
   PROPOSAL_STATUS_PASSED: 'PASSED',
   PROPOSAL_STATUS_REJECTED: 'REJECTED',
 };
-const voterStatusMap: Record<string, string> = {
-  VOTE_OPTION_NO_WITH_VETO: '',
-  VOTE_OPTION_YES: 'success',
-  VOTE_OPTION_NO: 'error',
-  VOTE_OPTION_ABSTAIN: 'warning',
+const VOTE_LABEL: Record<string, string> = {
+  VOTE_OPTION_YES: 'dialog.yes',
+  VOTE_OPTION_NO: 'dialog.no',
+  VOTE_OPTION_NO_WITH_VETO: 'dialog.veto',
+  VOTE_OPTION_ABSTAIN: 'dialog.abstain',
 };
 
 const proposalInfo = ref();
@@ -46,7 +46,7 @@ function metaItem(metadata: string | undefined): { title: string; summary: strin
 </script>
 <template>
   <div class="bg-white dark:bg-base-200 rounded text-sm">
-    <table class="table-compact w-full table-fixed hidden lg:!table">
+    <table class="w-full table-fixed hidden lg:!table">
       <tbody>
         <tr v-for="(item, index) in proposals?.proposals" :key="index">
           <td class="px-4 w-20">
@@ -123,11 +123,7 @@ function metaItem(metadata: string | undefined): { title: string; summary: strin
                   })
                 "
               >
-                <span v-if="item?.voterStatus !== 'VOTE_OPTION_NO_WITH_VETO'">{{
-                  item?.voterStatus?.replace('VOTE_OPTION_', '')
-                }}</span>
-
-                <span v-else>Vote</span>
+                {{ $t(VOTE_LABEL[item?.voterStatus || ''] || 'gov.btn_vote') }}
               </label>
             </div>
           </td>
@@ -203,11 +199,7 @@ function metaItem(metadata: string | undefined): { title: string; summary: strin
                 })
               "
             >
-              <span v-if="item?.voterStatus !== 'VOTE_OPTION_NO_WITH_VETO'">{{
-                item?.voterStatus?.replace('VOTE_OPTION_', '')
-              }}</span>
-
-              <span v-else>Vote</span></label
+              {{ $t(VOTE_LABEL[item?.voterStatus || ''] || 'gov.btn_vote') }}</label
             >
           </div>
         </div>
@@ -218,7 +210,7 @@ function metaItem(metadata: string | undefined): { title: string; summary: strin
     <label for="proposal-detail-modal" class="modal">
       <label class="modal-box !w-11/12 !max-w-5xl" for="">
         <label for="proposal-detail-modal" class="btn btn-sm btn-circle absolute right-2 top-2">✕</label>
-        <h3 class="font-bold text-lg">Description</h3>
+        <h3 class="font-bold text-lg">{{ $t('ui.description') }}</h3>
         <p class="py-4">
           <Component
             v-if="

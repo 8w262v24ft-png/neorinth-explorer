@@ -4,7 +4,7 @@
 # Rückgängig:  sudo bash install.sh --undo BACKUP.tar.gz [Webordner]
 set -euo pipefail
 BASE=${BASE:-https://raw.githubusercontent.com/8w262v24ft-png/neorinth-explorer/neorinth-modern/release}
-SHA=c05f02979f2853907922d57c9dfc45b25775d19dd044dd5a4411f3624a096663
+SHA=523453884c7499ea23acfe03408bb909249e77a3994b937a61188ce63bb64cf2
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 UNDO=
 if [ "${1:-}" = --undo ]; then UNDO=$(realpath "${2:?Backup-Datei fehlt}"); shift 2; fi

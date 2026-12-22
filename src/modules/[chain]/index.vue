@@ -163,28 +163,28 @@ function updateState() {
       <div
         class="grid grid-cols-1 md:!grid-cols-4 auto-cols-auto gap-4 px-4 pb-6"
       >
-        <div class="bg-base-200  rounded-sm px-4 py-3">
+        <div class="bg-base-200 rounded-sm px-4 py-3">
           <div class="text-sm mb-1">{{ $t('account.balance') }}</div>
           <div class="text-lg font-semibold text-main">
             {{ format.formatToken(walletStore.balanceOfStakingToken) }}
           </div>
           <div class="text-sm" :class="color">${{ format.tokenValue(walletStore.balanceOfStakingToken) }}</div>
         </div>
-        <div class="bg-base-200  rounded-sm px-4 py-3">
+        <div class="bg-base-200 rounded-sm px-4 py-3">
           <div class="text-sm mb-1">{{ $t('module.staking') }}</div>
           <div class="text-lg font-semibold text-main">
             {{ format.formatToken(walletStore.stakingAmount) }}
           </div>
           <div class="text-sm" :class="color">${{ format.tokenValue(walletStore.stakingAmount) }}</div>
         </div>
-        <div class="bg-base-200  rounded-sm px-4 py-3">
+        <div class="bg-base-200 rounded-sm px-4 py-3">
           <div class="text-sm mb-1">{{ $t('index.reward') }}</div>
           <div class="text-lg font-semibold text-main">
             {{ format.formatToken(walletStore.rewardAmount) }}
           </div>
           <div class="text-sm" :class="color">${{ format.tokenValue(walletStore.rewardAmount) }}</div>
         </div>
-        <div class="bg-base-200  rounded-sm px-4 py-3">
+        <div class="bg-base-200 rounded-sm px-4 py-3">
           <div class="text-sm mb-1">{{ $t('index.unbonding') }}</div>
           <div class="text-lg font-semibold text-main">
             {{ format.formatToken(walletStore.unbondingAmount) }}
@@ -197,7 +197,7 @@ function updateState() {
         v-if="walletStore.delegations.length > 0"
         class="px-4 pb-4 overflow-auto"
       >
-        <table class="table table-compact w-full table-zebra">
+        <table class="table table-sm w-full table-zebra">
           <thead>
             <tr>
               <th>{{ $t('account.validator') }}</th>

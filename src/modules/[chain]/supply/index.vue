@@ -49,20 +49,20 @@ function pageload(p: number) {
 </script>
 <template>
   <div class="overflow-auto bg-base-100 rounded">
-    <table class="table table-compact">
+    <table class="table table-sm">
       <thead class="bg-base-200">
         <tr>
-          <td>Logo</td>
-          <td>Token</td>
-          <td>Amount</td>
-          <td>Info</td>
-          <td>Base</td>
+          <td></td>
+          <td>{{ $t('ui.token') }}</td>
+          <td>{{ $t('account.amount') }}</td>
+          <td>{{ $t('ui.info') }}</td>
+          <td>{{ $t('ui.base') }}</td>
         </tr>
       </thead>
       <tbody v-if="!loading">
-        <tr v-for="item in list" class="hover">
+        <tr v-for="item in list" class="row-hover">
           <td>
-            <img v-if="item.logo" :src="item.logo" class="w-7 h-7" />
+            <img v-if="item.logo" :src="item.logo" alt="" class="w-7 h-7 max-w-none" />
           </td>
           <td>{{ item.denom }}</td>
           <td>{{ item.amount }}</td>

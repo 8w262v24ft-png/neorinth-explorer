@@ -31,7 +31,7 @@ yarn dev               # Vorschau
 | Was | Wo |
 | --- | --- |
 | Adressen von API und RPC | `chains/mainnet/neorinth.json` und die Sperre in `index.html` |
-| Farben | `tailwind.config.js` (`primary`) und `src/style.css` (`--hero-from`, `--hero-to`) |
+| Farben | `src/style.css` (`--color-primary`, `--hero-from`, `--hero-to`) |
 | Logo | `public/neorinth.svg` (Symbol), `public/neorinth-logo.svg` (mit Schriftzug), `public/neorinth-logo-hell.svg` (für dunkle Hintergründe). Browser-Tab: `public/favicon.ico`, `public/favicon-96.png`, `public/apple-touch-icon.png` |
 | Schrift | `src/assets/fonts` |
 | Symbole | `public/icons.js`, entsteht beim Bauen aus den verwendeten Namen |

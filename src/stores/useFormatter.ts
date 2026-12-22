@@ -34,6 +34,23 @@ dayjs.updateLocale('en', {
     yy: '%d years',
   },
 });
+dayjs.updateLocale('de', {
+  relativeTime: {
+    future: 'in %s',
+    past: 'vor %s',
+    s: '%ds',
+    m: '1 Min.',
+    mm: '%d Min.',
+    h: '1 Stunde',
+    hh: '%d Stunden',
+    d: '1 Tag',
+    dd: '%d Tagen',
+    M: '1 Monat',
+    MM: '%d Monaten',
+    y: '1 Jahr',
+    yy: '%d Jahren',
+  },
+});
 
 export const useFormatter = defineStore('formatter', {
   state: () => {
@@ -281,10 +298,11 @@ export const useFormatter = defineStore('formatter', {
             denom = unit.denom.toUpperCase();
           }
         }
+        // Kleine Beträge genauer zeigen: 0.03 darf nicht als „0.0“ erscheinen
         if (amount < 0.000001) {
-          return `0 ${denom.substring(0, 10)}`;
+          return `${amount > 0 ? '< 0.000001' : '0'} ${withDenom ? denom.substring(0, 10) : ''}`.trim();
         }
-        if (amount < 0.01) {
+        if (amount < 1) {
           fmt = '0.[000000]';
         }
         return `${numeral(amount).format(fmt)} ${withDenom ? denom.substring(0, 10) : ''}`;
@@ -307,7 +325,12 @@ export const useFormatter = defineStore('formatter', {
     validator(address: string) {
       if (!address) return address;
 
-      const txt = toHex(fromBase64(address)).toUpperCase();
+      let txt = '';
+      try {
+        txt = toHex(fromBase64(address)).toUpperCase();
+      } catch {
+        return undefined; // not base64, so not a validator
+      }
       const validator = this.staking.validators.find((x) => consensusPubkeyToHexAddress(x.consensus_pubkey) === txt);
       return validator?.description?.moniker;
     },
@@ -396,7 +419,11 @@ export const useFormatter = defineStore('formatter', {
     },
     base64ToString(hex: string) {
       if (hex) {
-        return new TextDecoder().decode(fromBase64(hex));
+        try {
+          return new TextDecoder().decode(fromBase64(hex));
+        } catch {
+          return hex;
+        }
       }
       return '';
     },

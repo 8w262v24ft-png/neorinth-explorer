@@ -93,7 +93,7 @@ onBeforeRouteUpdate(async (to, from, next) => {
         <div class="pt-10 flex justify-center">
           <table class="table w-max rounded-lg bg-base-100">
             <tbody>
-              <tr class="hover cursor-pointer" @click="edit = !edit">
+              <tr class="row-hover cursor-pointer" @click="edit = !edit">
                 <td>{{ $t('block.countdown_for_block') }}:</td>
                 <td class="text-right">
                   <span class="md:!ml-40">{{ target }}</span>
@@ -104,7 +104,7 @@ onBeforeRouteUpdate(async (to, from, next) => {
                   <h3 class="text-lg font-bold">{{ $t('block.countdown_for_block_input') }}</h3>
                   <div class="py-4">
                     <div class="join">
-                      <input class="input input-bordered join-item" v-model="newHeight" type="number" />
+                      <input class="input join-item" v-model="newHeight" type="number" />
                       <button class="btn btn-primary join-item" @click="updateTarget()">
                         {{ $t('block.btn_update') }}
                       </button>

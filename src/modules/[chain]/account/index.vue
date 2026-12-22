@@ -53,7 +53,7 @@ function showPubkey(v: any) {
 </script>
 <template>
   <div class="overflow-x-auto">
-    <table class="table table-compact">
+    <table class="table table-sm">
       <thead>
         <tr>
           <td>{{ $t('account.type') }}</td>

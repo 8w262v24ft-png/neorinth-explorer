@@ -19,6 +19,7 @@ defineEmits<{ (e: 'update:modelValue', v: string): void }>();
   </div>
 </template>
 <style scoped>
+@reference '../style.css';
 .range-active {
   @apply bg-primary/10 border-primary text-primary;
 }

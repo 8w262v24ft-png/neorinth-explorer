@@ -6,6 +6,8 @@ import { fromEth, signWithKeplr, signWithMetamask, toEth, type Tx } from './tx';
 
 export type WalletName = 'Keplr' | 'Metamask';
 
+// Fixed here on purpose: the server must not decide for which chain a transaction is signed
+export const CHAIN_ID = 'neorinth-1';
 const EVM_CHAIN_ID = 120890;
 const EVM_NETWORK = {
   chainId: `0x${EVM_CHAIN_ID.toString(16)}`,

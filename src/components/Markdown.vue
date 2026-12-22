@@ -9,9 +9,9 @@ const html = computed(() => renderMarkdown(props.text || ''));
   <div class="markdown" v-html="html"></div>
 </template>
 
-<style lang="scss">
+<style>
 .markdown {
-  // nothing in here can be drawn outside of this box
+  /* nothing in here can be drawn outside of this box */
   position: relative;
   contain: paint;
   .h1,
@@ -74,7 +74,7 @@ const html = computed(() => renderMarkdown(props.text || ''));
   pre,
   code {
     font-size: 0.875em;
-    background: hsl(var(--b2));
+    background: var(--color-base-200);
     border-radius: 0.375rem;
   }
   code {
@@ -99,7 +99,7 @@ const html = computed(() => renderMarkdown(props.text || ''));
     margin-bottom: 1rem;
   }
   a {
-    color: hsl(var(--p)) !important;
+    color: var(--color-primary) !important;
   }
   .h1 > a,
   .h2 > a,

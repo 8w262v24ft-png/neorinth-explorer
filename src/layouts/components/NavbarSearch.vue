@@ -34,7 +34,7 @@ function confirm() {
       <Icon icon="mdi:magnify" class="text-xl text-secondary flex-none" />
       <input
         v-model="query"
-        class="flex-1 min-w-0 h-full px-3 bg-transparent outline-none text-base text-main text-ellipsis placeholder:text-secondary"
+        class="flex-1 min-w-0 h-full px-3 bg-transparent outline-hidden text-base text-main text-ellipsis placeholder:text-secondary"
         autocomplete="off"
         spellcheck="false"
         :placeholder="$t('home.search')"

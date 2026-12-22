@@ -159,18 +159,12 @@ async function update() {
   <div>
     <!--  -->
     <div class="bg-base-100 px-4 pt-3 pb-4 rounded shadow">
-      <div class="form-control">
-        <label class="input-group input-group-md w-full flex">
-          <!-- <input
-            type="text"
-            placeholder="Button on both side"
-            class="input input-bordered input-md w-full"
-            v-model="rpc"
-          /> -->
-          <select v-model="rpc" class="select select-bordered w-full flex-1">
+      <div class="flex flex-col">
+        <label class="join w-full flex">
+          <select v-model="rpc" class="select join-item w-full flex-1 truncate pr-8">
             <option v-for="(item, index) in rpcList" :key="index">{{ item?.address }}/consensus_state</option>
           </select>
-          <button class="btn btn-primary" @click="onChange">
+          <button class="btn btn-primary join-item" @click="onChange">
             {{ $t('consensus.monitor') }}
           </button>
         </label>
@@ -185,7 +179,7 @@ async function update() {
             <h4 class="text-lg font-semibold text-main">{{ rate }}</h4>
             <span class="text-md">{{ $t('consensus.onboard_rate') }}</span>
           </div>
-          <div class="avatar placeholder">
+          <div class="avatar avatar-placeholder">
             <div class="bg-error/10 rounded-full w-12 h-12">
               <span class="text-2xl text-error font-semibold">{{ $t('consensus.o') }}</span>
             </div>
@@ -197,7 +191,7 @@ async function update() {
             <h4 class="text-lg font-semibold text-main">{{ height }}</h4>
             <span class="text-md">{{ $t('account.height') }}</span>
           </div>
-          <div class="avatar placeholder">
+          <div class="avatar avatar-placeholder">
             <div class="bg-success/10 rounded-full w-12 h-12">
               <span class="text-2xl text-success font-semibold">{{ $t('consensus.h') }}</span>
             </div>
@@ -209,7 +203,7 @@ async function update() {
             <h4 class="text-lg font-semibold text-main">{{ round }}</h4>
             <span class="text-md">{{ $t('consensus.round') }}</span>
           </div>
-          <div class="avatar placeholder">
+          <div class="avatar avatar-placeholder">
             <div class="bg-primary/10 rounded-full w-12 h-12">
               <span class="text-2xl text-primary font-semibold">{{ $t('consensus.r') }}</span>
             </div>
@@ -221,7 +215,7 @@ async function update() {
             <h4 class="text-lg font-semibold text-main">{{ step }}</h4>
             <span class="text-md">{{ $t('consensus.step') }}</span>
           </div>
-          <div class="avatar placeholder">
+          <div class="avatar avatar-placeholder">
             <div class="bg-info/10 rounded-full w-12 h-12">
               <span class="text-2xl text-info font-semibold">{{ $t('consensus.s') }}</span>
             </div>

@@ -164,12 +164,13 @@ defineExpose({ period });
   </div>
 </template>
 <style scoped>
+@reference '../../style.css';
 .axis {
   font-size: 12px;
   fill: var(--text-secondary);
 }
 .ring {
-  stroke: hsl(var(--b1));
+  stroke: var(--color-base-100);
 }
 .tip {
   @apply absolute top-1 z-10 pointer-events-none whitespace-nowrap rounded-sm bg-base-100 border border-line px-3 py-2 text-xs shadow-lg;

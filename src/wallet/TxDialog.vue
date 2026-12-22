@@ -2,13 +2,12 @@
 import { computed, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { get } from '@/libs/http';
-import { useBaseStore, useBlockchain, useTxDialog, useWalletStore } from '@/stores';
+import { useBlockchain, useTxDialog, useWalletStore } from '@/stores';
 import { broadcast, fromBase, getAccount, readAddress, simulate, toBase, type Coin, type Msg, type Tx } from './tx';
-import { errorText, sign } from './wallets';
+import { CHAIN_ID, errorText, sign } from './wallets';
 
 const { t } = useI18n();
 const store = useTxDialog();
-const base = useBaseStore();
 const wallet = useWalletStore();
 const chain = computed(() => useBlockchain().current);
 
@@ -22,7 +21,7 @@ const proposal = computed(() => String(store.params.proposal_id || ''));
 const native = computed(() => chain.value?.assets[0]?.base || 'aneorinth');
 const needsAmount = computed(() => ['send', 'delegate', 'redelegate', 'unbond', 'deposit'].includes(type.value));
 
-const form = reactive({ recipient: '', amount: '', denom: '', validator: '', option: 1, memo: '', fee: '', gas: '' });
+const form = reactive({ recipient: '', amount: '', denom: '', validator: '', option: 0, memo: '', fee: '', gas: '' });
 const advanced = ref(false);
 const state = ref<'input' | 'sending' | 'waiting' | 'done'>('input');
 const error = ref('');
@@ -47,13 +46,23 @@ const choices = computed(() =>
   validators.value.filter((v) => type.value !== 'redelegate' || v.operator_address !== target.value)
 );
 
+// What will really be signed, so that a typing error is seen before confirming
+const amountPreview = computed(() => {
+  const denom = available.value?.denom || form.denom;
+  const amount = toBase(form.amount, exponent(denom));
+  return amount ? show({ denom, amount }) : '';
+});
+const recipientPreview = computed(() =>
+  /^\s*0x/i.test(form.recipient) ? readAddress(form.recipient, chain.value?.bech32Prefix || 'neorinth') || '' : ''
+);
+
 let run = 0;
 watch(
   () => store.opened,
   async (open) => {
     if (!open) return;
     const now = ++run;
-    Object.assign(form, { recipient: '', amount: '', denom: native.value, option: 1, memo: '', fee: '', gas: '' });
+    Object.assign(form, { recipient: '', amount: '', denom: native.value, option: 0, memo: '', fee: '', gas: '' });
     form.validator = type.value === 'delegate' ? target.value : '';
     advanced.value = false;
     state.value = 'input';
@@ -147,6 +156,7 @@ function messages(): Msg[] {
         },
       ];
     case 'vote':
+      if (!form.option) throw new Error(t('dialog.no_option'));
       return [
         {
           typeUrl: '/cosmos.gov.v1.MsgVote',
@@ -176,7 +186,7 @@ async function send() {
       signer: sender,
       messages: msgs,
       memo: form.memo,
-      chainId: base.currentChainId || 'neorinth-1',
+      chainId: CHAIN_ID,
       fee: { gas: '400000', amount: [{ denom: native.value, amount: MIN_FEE.toString() }] },
       ...(await getAccount(endpoint, sender)),
     };
@@ -232,15 +242,16 @@ async function confirm(endpoint: string, id: string, now: number) {
         <div class="break-all text-sm mb-3" data-test="sender">{{ store.sender }}</div>
 
         <template v-if="type === 'send'">
-          <label v-if="balances.length > 1" class="form-control">
-            <span class="label label-text">{{ $t('dialog.token') }}</span>
-            <select v-model="form.denom" class="select select-bordered">
+          <label v-if="balances.length > 1" class="flex flex-col">
+            <span class="field-label">{{ $t('dialog.token') }}</span>
+            <select v-model="form.denom" class="select w-full">
               <option v-for="b in balances" :key="b.denom" :value="b.denom">{{ show(b) }}</option>
             </select>
           </label>
-          <label class="form-control">
-            <span class="label label-text">{{ $t('dialog.recipient') }}</span>
-            <input v-model="form.recipient" name="recipient" class="input" placeholder="neorinth1… / 0x…" autocomplete="off" autocapitalize="off" spellcheck="false" />
+          <label class="flex flex-col">
+            <span class="field-label">{{ $t('dialog.recipient') }}</span>
+            <input v-model="form.recipient" name="recipient" class="input w-full" placeholder="neorinth1… / 0x…" autocomplete="off" autocapitalize="off" spellcheck="false" />
+            <span v-if="recipientPreview" class="break-all text-xs text-secondary mt-1" data-test="recipient-preview">= {{ recipientPreview }}</span>
           </label>
         </template>
 
@@ -251,9 +262,9 @@ async function confirm(endpoint: string, id: string, now: number) {
             <div class="text-xs text-secondary">{{ target }}</div>
           </div>
         </template>
-        <label v-if="type === 'delegate' || type === 'redelegate'" class="form-control">
-          <span class="label label-text">{{ $t(type === 'delegate' ? 'dialog.validator' : 'dialog.to_validator') }}</span>
-          <select v-model="form.validator" name="validator" class="select select-bordered">
+        <label v-if="type === 'delegate' || type === 'redelegate'" class="flex flex-col">
+          <span class="field-label">{{ $t(type === 'delegate' ? 'dialog.validator' : 'dialog.to_validator') }}</span>
+          <select v-model="form.validator" name="validator" class="select w-full">
             <option value="">{{ $t('dialog.choose') }}</option>
             <option v-for="v in choices" :key="v.operator_address" :value="v.operator_address">
               {{ v.description.moniker }} – {{ short(v.operator_address) }} ({{ +(Number(v.commission.commission_rates.rate) * 100).toFixed(2) }}%){{
@@ -268,8 +279,8 @@ async function confirm(endpoint: string, id: string, now: number) {
           #{{ proposal }} {{ store.params.title }}
         </p>
 
-        <label v-if="needsAmount" class="form-control">
-          <span class="label label-text">
+        <label v-if="needsAmount" class="flex flex-col">
+          <span class="field-label">
             {{ $t('dialog.amount') }}
             <span data-test="available">{{ $t('dialog.available') }}: {{ show(available) }}</span>
           </span>
@@ -277,6 +288,7 @@ async function confirm(endpoint: string, id: string, now: number) {
             <input v-model="form.amount" name="amount" class="input flex-1 w-0" inputmode="decimal" placeholder="0" autocomplete="off" />
             <span class="text-sm">{{ symbol(available?.denom || form.denom) }}</span>
           </span>
+          <span v-if="amountPreview" class="break-all text-xs text-secondary mt-1" data-test="amount-preview">= {{ amountPreview }}</span>
         </label>
 
         <p v-if="type === 'withdraw'" class="py-2">{{ $t('dialog.withdraw_info', { n: rewards.length }) }}</p>
@@ -290,17 +302,17 @@ async function confirm(endpoint: string, id: string, now: number) {
         </fieldset>
 
         <div v-if="advanced">
-          <label class="form-control">
-            <span class="label label-text">{{ $t('dialog.memo') }}</span>
-            <input v-model="form.memo" name="memo" class="input" maxlength="256" />
+          <label class="flex flex-col">
+            <span class="field-label">{{ $t('dialog.memo') }}</span>
+            <input v-model="form.memo" name="memo" class="input w-full" maxlength="256" />
           </label>
-          <label class="form-control">
-            <span class="label label-text">{{ $t('dialog.fee') }}</span>
-            <input v-model="form.fee" name="fee" class="input" inputmode="decimal" :placeholder="$t('dialog.auto')" />
+          <label class="flex flex-col">
+            <span class="field-label">{{ $t('dialog.fee') }}</span>
+            <input v-model="form.fee" name="fee" class="input w-full" inputmode="decimal" :placeholder="$t('dialog.auto')" />
           </label>
-          <label class="form-control">
-            <span class="label label-text">Gas</span>
-            <input v-model="form.gas" name="gas" class="input" inputmode="numeric" :placeholder="$t('dialog.auto')" />
+          <label class="flex flex-col">
+            <span class="field-label">Gas</span>
+            <input v-model="form.gas" name="gas" class="input w-full" inputmode="numeric" :placeholder="$t('dialog.auto')" />
           </label>
         </div>
 

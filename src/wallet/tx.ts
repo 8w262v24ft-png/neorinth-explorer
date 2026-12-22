@@ -1,5 +1,6 @@
 // Builds, signs and sends transactions. Works without DOM or stores, so it can be tested on its own.
-import { fromBase64, fromBech32, fromHex, toBase64, toBech32, toHex } from '@cosmjs/encoding';
+import { keccak256 } from '@cosmjs/crypto';
+import { fromBase64, fromBech32, fromHex, toAscii, toBase64, toBech32, toHex } from '@cosmjs/encoding';
 import { Registry, makeAuthInfoBytes, makeSignDoc, type GeneratedType } from '@cosmjs/proto-signing';
 import { MsgSend } from 'cosmjs-types/cosmos/bank/v1beta1/tx';
 import {
@@ -52,10 +53,19 @@ const registry = new Registry(Object.entries(MESSAGES).map(([url, [type]]) => [u
 export const toEth = (address: string) => `0x${toHex(fromBech32(address).data)}`;
 export const fromEth = (address: string, prefix: string) => toBech32(prefix, fromHex(address.toLowerCase().slice(2)));
 
+/** EIP-55: upper and lower case of a 0x address are a checksum. Addresses in one case only carry none. */
+export function checksumOk(address: string): boolean {
+  const hex = address.slice(2);
+  const lower = hex.toLowerCase();
+  if (hex === lower || hex === hex.toUpperCase()) return true;
+  const hash = toHex(keccak256(toAscii(lower)));
+  return [...lower].every((c, i) => hex[i] === (parseInt(hash[i]!, 16) >= 8 ? c.toUpperCase() : c));
+}
+
 /** Recipient as neorinth1… or 0x…; returns the neorinth1… form or undefined if it is not a valid address. */
 export function readAddress(input: string, prefix: string): string | undefined {
   const v = input.trim();
-  if (/^0x[0-9a-fA-F]{40}$/.test(v)) return fromEth(v, prefix);
+  if (/^0x[0-9a-fA-F]{40}$/.test(v)) return checksumOk(v) ? fromEth(v, prefix) : undefined;
   try {
     const a = fromBech32(v);
     return a.prefix === prefix && [20, 32].includes(a.data.length) ? toBech32(prefix, a.data) : undefined;

@@ -64,8 +64,8 @@ const totals = computed(() => {
   return Object.values(out);
 });
 const parts = (x: { denom: string; available: bigint; staked: bigint }) => [
-  { label: t('portfolio.available'), value: format.tokenAmountNumber(coin(x.denom, x.available)), color: 'hsl(var(--in))' },
-  { label: t('portfolio.staked'), value: format.tokenAmountNumber(coin(x.denom, x.staked)), color: 'hsl(var(--wa))' },
+  { label: t('portfolio.available'), value: format.tokenAmountNumber(coin(x.denom, x.available)), color: 'var(--color-info)' },
+  { label: t('portfolio.staked'), value: format.tokenAmountNumber(coin(x.denom, x.staked)), color: 'var(--color-warning)' },
 ];
 </script>
 <template>

@@ -25,11 +25,13 @@ base.$subscribe((m, { latest }) => {
 });
 
 const rpcs = computed(() => {
-  return blockchain.current?.endpoints?.rpc?.map((x) => x.address).join(',');
+  // Der Knoten verlangt mindestens zwei Einträge, auch wenn es nur eine Adresse gibt
+  const list = blockchain.current?.endpoints?.rpc?.map((x) => x.address) || [];
+  return (list.length === 1 ? [list[0], list[0]] : list).join(',');
 });
 
 const appName = computed(() => {
-  return nodeInfo.value.application_version?.app_name || 'gaiad';
+  return nodeInfo.value.application_version?.app_name || 'neorinthd';
 });
 
 onMounted(() => {
@@ -61,7 +63,7 @@ onMounted(() => {
         <br />
         2. {{ $t('statesync.text_2') }}<br />
         {{ $t('statesync.text_2_1') }}. <br /><br />
-        <div class="mockup-code bg-base-200 my-2">
+        <div class="mockup-code bg-base-200 text-base-content my-2">
           <pre
             data-prefix=">"
           ><code class="text-gray-800 dark:invert">[state-sync]</code></pre>
@@ -83,7 +85,7 @@ onMounted(() => {
           ><code class="text-gray-800 dark:invert"></code></pre>
           <pre
             data-prefix=">"
-          ><code class="text-green-400"># 2/3 of unbonding time</code></pre>
+          ><code class="text-green-400"># {{ $t('statesync.trust_period') }}</code></pre>
           <pre
             data-prefix=">"
           ><code class="text-gray-800 dark:invert">trust_period = "168h"</code></pre>
@@ -93,10 +95,7 @@ onMounted(() => {
         <code class="bg-base-200 text-gray-600 px-2 py-px mx-1 rounded shadow">{{ appName }} start</code>
         <br />
         {{ $t('statesync.text_3_1') }}
-        <code class="bg-base-200 text-gray-600 px-2 py-px mx-1 rounded shadow">{{ appName }} unsafe-reset-all</code> or
-        <code class="bg-base-200 text-gray-600 px-2 py-px mx-1 rounded shadow"
-          >{{ appName }} tendermint unsafe-reset-all --home ~/.HOME</code
-        >
+        <code class="bg-base-200 text-gray-600 px-2 py-px mx-1 rounded shadow">{{ appName }} comet unsafe-reset-all</code>
         {{ $t('statesync.text_3_2') }}.
       </div>
     </div>
@@ -106,18 +105,11 @@ onMounted(() => {
       <div class="text-sm">
         {{ $t('statesync.text_title_3') }}
         <br /><br />
-        <div class="mockup-code bg-base-200 my-2">
-          <pre
-            data-prefix=">"
-          ><code class="text-green-400"># snapshot-interval specifies the block interval at which local state sync snapshots are</code></pre>
-          <pre
-            data-prefix=">"
-          ><code class="text-green-400"># taken (0 to disable). Must be a multiple of pruning-keep-every.</code></pre>
+        <div class="mockup-code bg-base-200 text-base-content my-2">
+          <pre data-prefix=">"><code class="text-green-400"># {{ $t('statesync.interval') }}</code></pre>
           <pre data-prefix=">"><code class="text-gray-800 dark:invert">snapshot-interval = 1000</code></pre>
           <pre data-prefix=">"><code class="text-gray-800 dark:invert"></code></pre>
-          <pre
-            data-prefix=">"
-          ><code class="text-green-400"># snapshot-keep-recent specifies the number of recent snapshots to keep and serve (0 to keep all). Each snapshot is about 500MiB</code></pre>
+          <pre data-prefix=">"><code class="text-green-400"># {{ $t('statesync.keep') }}</code></pre>
           <pre data-prefix=">"><code class="text-gray-800 dark:invert">snapshot-keep-recent = 2</code></pre>
         </div>
       </div>

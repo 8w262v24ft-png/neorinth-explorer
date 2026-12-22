@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { fromBase64, toBase64 } from '@cosmjs/encoding';
 import { decodeTxRaw } from '@cosmjs/proto-signing';
-import { computed } from '@vue/reactivity';
+import { computed } from 'vue';
 import { hashTx } from '@/libs';
 import { useBlockchain, useFormatter } from '@/stores';
 const props = defineProps({
@@ -33,13 +33,13 @@ const chain = useBlockchain();
 </script>
 <template>
   <div class="overflow-x-auto mt-4">
-    <table class="table w-full" density="compact" v-if="txs.length > 0">
+    <table class="table w-full" v-if="txs.length > 0">
       <thead>
         <tr>
-          <th>Type</th>
-          <th style="position: relative; z-index: 2">Hash</th>
-          <th>Msgs</th>
-          <th>Memo</th>
+          <th>{{ $t('account.type') }}</th>
+          <th style="position: relative; z-index: 2">{{ $t('account.hash') }}</th>
+          <th>{{ $t('account.messages') }}</th>
+          <th>{{ $t('tx.memo') }}</th>
         </tr>
       </thead>
       <tbody class="text-sm">
@@ -62,6 +62,6 @@ const chain = useBlockchain();
         </tr>
       </tbody>
     </table>
-    <div v-else class="text-center">No Transactions</div>
+    <div v-else class="text-center">{{ $t('account.no_transactions') }}</div>
   </div>
 </template>

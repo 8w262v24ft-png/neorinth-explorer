@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import VueJsonPretty from 'vue-json-pretty';
 import 'vue-json-pretty/lib/styles.css';
 import { useBaseStore } from '@/stores';
@@ -17,6 +17,13 @@ const props = defineProps({
 });
 
 const baseStore = useBaseStore();
+
+// The tree needs many seconds for huge documents, so these are shown as shortened text. Copy gives everything.
+const MAX_CHARS = 200_000;
+const hugeText = computed(() => {
+  const text = JSON.stringify(props.data) || '';
+  return text.length > MAX_CHARS ? `${text.slice(0, 5_000)} …` : '';
+});
 
 const depth = ref(props.deep);
 const expanded = ref(false);
@@ -53,14 +60,19 @@ async function copy() {
 <template>
   <div>
     <div class="flex items-center justify-end gap-1 mb-1">
-      <button type="button" class="btn btn-xs btn-ghost" @click="toggle">
+      <button v-if="!hugeText" type="button" class="btn btn-xs btn-ghost" @click="toggle">
         {{ expanded ? $t('json.collapse_all') : $t('json.expand_all') }}
       </button>
       <button type="button" class="btn btn-xs btn-ghost" @click="copy">
         {{ copied ? $t('json.copied') : $t('json.copy') }}
       </button>
     </div>
+    <div v-if="hugeText">
+      <p class="mb-2 text-sm text-secondary">{{ $t('json.too_large') }}</p>
+      <pre class="max-h-96 overflow-auto whitespace-pre-wrap break-all text-xs">{{ hugeText }}</pre>
+    </div>
     <VueJsonPretty
+      v-else
       :data="data"
       :deep="depth"
       :theme="baseStore.theme || 'dark'"

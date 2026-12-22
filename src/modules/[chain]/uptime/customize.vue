@@ -133,7 +133,7 @@ function color(v: string) {
           <div class="mt-1 flex flex-col sm:!mt-0 sm:!flex-row sm:!flex-wrap sm:!space-x-6">
             <div class="mt-2 flex items-center text-sm text-base-content/70">
               <svg
-                class="mr-1.5 h-5 w-5 flex-shrink-0 text-base-content/60"
+                class="mr-1.5 h-5 w-5 shrink-0 text-base-content/60"
                 viewBox="0 0 20 20"
                 fill="currentColor"
                 aria-hidden="true"
@@ -153,7 +153,7 @@ function color(v: string) {
         </div>
         <div class="mt-5 flex lg:!ml-4 lg:!mt-0"></div>
       </div>
-      <table class="table table-compact w-full">
+      <table class="table table-sm w-full">
         <thead>
           <tr>
             <th>{{ $t('uptime.no') }}</th>
@@ -167,15 +167,10 @@ function color(v: string) {
           </tr>
         </thead>
         <tbody>
-          <tr v-for="(v, i) in list" class="hover">
+          <tr v-for="(v, i) in list" class="row-hover">
             <td>{{ i + 1 }}</td>
             <td class="capitalize">{{ v.chainName }}</td>
             <td>{{ v.v.name }}</td>
-            <td>
-              <span v-if="v.sigingInfo">{{
-                Number(v.sigingInfo.index_offset) - Number(v.sigingInfo.start_height)
-              }}</span>
-            </td>
             <td>
               <span v-if="v.sigingInfo">{{
                 Number(v.sigingInfo.index_offset) -
@@ -234,18 +229,18 @@ function color(v: string) {
           >✕</label
         >
         <h3 class="text-lg font-bold">{{ $t('uptime.add_validators') }}</h3>
-        <div class="form-control my-5 border-2">
-          <div class="input-group input-group-md">
-            <select v-model="selectChain" class="select select-bordered capitalize" @change="changeChain">
+        <div class="my-5">
+          <div class="join w-full">
+            <select v-model="selectChain" class="select join-item capitalize" @change="changeChain">
               <option v-for="v in dashboard.chains" :value="v.chainName">
                 {{ v.chainName }}
               </option>
             </select>
-            <input v-model="keyword" type="text" class="input w-full" placeholder="keywords to filter validator" />
+            <input v-model="keyword" type="text" class="input join-item w-full" :placeholder="$t('ui.filter_validators')" />
           </div>
         </div>
         <div class="py-4 max-h-60 overflow-y-auto">
-          <table class="table table-compact w-full hover">
+          <table class="table table-sm w-full">
             <thead>
               <tr>
                 <th>{{ $t('account.validator') }}</th>

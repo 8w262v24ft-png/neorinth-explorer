@@ -201,23 +201,23 @@ function changeTab(v: string) {
 
 <template>
   <div>
-    <div class="tabs tabs-boxed bg-transparent mb-4">
+    <div class="tabs tabs-box bg-transparent mb-4">
       <a class="tab text-base-content/60 capitalize" :class="{ 'tab-active': tab === '3' }" @click="changeTab('3')">{{
         $t('uptime.overall')
       }}</a>
       <a class="tab text-base-content/60 capitalize" :class="{ 'tab-active': tab === '2' }" @click="changeTab('2')">{{
         $t('module.blocks')
       }}</a>
-      <RouterLink :to="`/${chain}/uptime/customize`">
-        <a class="tab text-base-content/60 capitalize">{{ $t('uptime.customize') }}</a>
-      </RouterLink>
+      <RouterLink :to="`/${chain}/uptime/customize`" class="tab text-base-content/60 capitalize">{{
+        $t('uptime.customize')
+      }}</RouterLink>
     </div>
     <div class="bg-base-100 px-5 pt-5">
       <div class="flex items-center gap-x-4">
         <input
           type="text"
           v-model="keyword"
-          placeholder="Keywords to filter validators"
+          :placeholder="$t('ui.filter_validators')"
           class="input input-sm w-full flex-1 border border-gray-200 dark:border-gray-600"
         />
       </div>
@@ -258,7 +258,7 @@ function changeTab(v: string) {
       </div>
 
       <div :class="tab === '3' ? '' : 'hidden'" class="overflow-x-auto">
-        <table class="table table-compact w-full mt-5">
+        <table class="table table-sm w-full mt-5">
           <thead class="capitalize bg-base-200">
             <tr>
               <td>{{ $t('account.validator') }}</td>
@@ -269,7 +269,7 @@ function changeTab(v: string) {
               <td>{{ $t('uptime.tombstoned') }}</td>
             </tr>
           </thead>
-          <tr v-for="(v, i) in grid" class="hover">
+          <tr v-for="(v, i) in grid" class="row-hover">
             <td>
               <div class="truncate max-w-sm">{{ i + 1 }}. {{ v.moniker }}</div>
             </td>
@@ -331,9 +331,3 @@ function changeTab(v: string) {
     }
   }
 </route>
-
-<style lang="scss">
-.v-field--variant-outlined .v-field__outline__notch {
-  border-width: 0 !important;
-}
-</style>

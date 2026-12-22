@@ -19,12 +19,12 @@ function changeEndpoint(item: Endpoint) {
       <span class="font-medium text-main whitespace-nowrap">{{
         baseStore.connected && baseStore.latest?.block?.header?.height
           ? `#${baseStore.latest.block.header.height}`
-          : 'Offline'
+          : $t('ui.offline')
       }}</span>
     </label>
     <div tabindex="0" class="dropdown-content z-30 w-72 menu shadow bg-base-100 rounded-box overflow-auto">
       <!-- rest -->
-      <div class="px-4 py-2 text-sm text-base-content/60" v-if="chainStore.current?.endpoints?.rest">Rest Endpoint</div>
+      <div class="px-4 py-2 text-sm text-base-content/60" v-if="chainStore.current?.endpoints?.rest">{{ $t('ui.rest') }}</div>
       <div
         v-for="(item, index) in chainStore.current?.endpoints?.rest"
         class="px-4 py-2 w-full hover:bg-active cursor-pointer"
@@ -48,10 +48,10 @@ function changeEndpoint(item: Endpoint) {
       </div>
 
       <!-- rest -->
-      <div class="px-4 py-2 text-sm text-base-content/60">Information</div>
+      <div class="px-4 py-2 text-sm text-base-content/60">{{ $t('ui.info') }}</div>
       <div class="w-full">
         <div class="py-2 px-4">
-          Chain Id:
+          Chain-ID:
           {{
             baseStore.latest.block?.header.chain_id && baseStore.connected
               ? baseStore.latest.block.header.chain_id
@@ -59,7 +59,7 @@ function changeEndpoint(item: Endpoint) {
           }}
         </div>
         <div class="py-2 px-4">
-          Height:
+          {{ $t('account.height') }}:
           {{
             baseStore.latest.block?.header.height && baseStore.connected ? baseStore.latest.block.header.height : '0'
           }}

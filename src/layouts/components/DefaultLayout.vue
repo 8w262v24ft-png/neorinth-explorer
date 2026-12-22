@@ -106,7 +106,7 @@ const behind = computed(() => {
       v-if="sidebarShow"
       type="button"
       class="fixed inset-0 z-40 bg-black/50 xl:!hidden"
-      aria-label="Close menu"
+      :aria-label="$t('ui.close_menu')"
       @click="sidebarShow = false"
     ></button>
     <!-- sidebar -->
@@ -119,7 +119,7 @@ const behind = computed(() => {
           <img class="w-8 h-8" src="/neorinth.svg" alt="" />
           <span class="text-lg font-bold text-main truncate">Neorinth</span>
         </RouterLink>
-        <button type="button" class="btn btn-ghost btn-sm btn-circle xl:!hidden" aria-label="Close menu" @click="sidebarShow = false">
+        <button type="button" class="btn btn-ghost btn-sm btn-circle xl:!hidden" :aria-label="$t('ui.close_menu')" @click="sidebarShow = false">
           <Icon icon="mdi-close" class="text-xl" />
         </button>
       </div>
@@ -175,7 +175,7 @@ const behind = computed(() => {
       <div class="max-w-[1400px] mx-auto px-4 md:!px-8 pt-3">
         <!-- header -->
         <header class="flex flex-wrap items-center gap-x-1 gap-y-2 py-1 mb-4 sticky top-0 z-30 bg-base-100">
-          <button type="button" class="btn btn-ghost btn-circle btn-sm xl:!hidden" aria-label="Menu" @click="sidebarShow = true">
+          <button type="button" class="btn btn-ghost btn-circle btn-sm xl:!hidden" :aria-label="$t('ui.menu')" @click="sidebarShow = true">
             <Icon icon="mdi-menu" class="text-2xl" />
           </button>
           <NavbarSearch v-if="!isDashboard" class="order-last basis-full min-w-0 md:!order-none md:!basis-0 md:!flex-1 md:!mr-3" />
@@ -195,7 +195,7 @@ const behind = computed(() => {
               xmlns="http://www.w3.org/2000/svg"
               fill="none"
               viewBox="0 0 24 24"
-              class="stroke-current flex-shrink-0 w-6 h-6"
+              class="stroke-current shrink-0 w-6 h-6"
             >
               <path
                 stroke-linecap="round"

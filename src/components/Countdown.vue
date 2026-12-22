@@ -27,16 +27,16 @@ const seconds = computed(() => left.value % 60);
 </script>
 <template>
   <div v-if="time" class="countdown-container justify-items-center">
-    <span class="text-primary font-bold" :class="css">{{ days }}</span> days
-    <span class="text-primary font-bold" :class="css">{{ hours }}</span> hours
-    <span class="text-primary font-bold" :class="css">{{ minutes }}</span> minutes
+    <span class="text-primary font-bold" :class="css">{{ days }}</span> {{ $t('ui.days') }}
+    <span class="text-primary font-bold" :class="css">{{ hours }}</span> {{ $t('ui.hours') }}
+    <span class="text-primary font-bold" :class="css">{{ minutes }}</span> {{ $t('ui.minutes') }}
     <span class="text-primary font-bold w-40" :class="css">
       <Transition name="slide-up">
         <span v-if="seconds % 2 === 0" class="countdown">{{ seconds }}</span>
         <span v-else class="countdown">{{ seconds }}</span>
       </Transition>
     </span>
-    <span class="ml-10">seconds</span>
+    <span class="ml-10">{{ $t('ui.seconds') }}</span>
   </div>
 </template>
 

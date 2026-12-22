@@ -2,7 +2,8 @@ import { fileURLToPath, URL } from 'node:url';
 
 import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
-import Layouts from 'vite-plugin-vue-layouts';
+import tailwindcss from '@tailwindcss/vite';
+import Layouts from 'vite-plugin-vue-layouts-next';
 import AutoImport from 'unplugin-auto-import/vite';
 import Pages from 'vite-plugin-pages';
 
@@ -14,12 +15,15 @@ export default defineConfig({
   },
   plugins: [
     vue(),
+    tailwindcss(),
     Pages({
       dirs: ['./src/modules', './src/pages'],
       exclude: ['**/*.ts'], // only load .vue as modules
     }),
     Layouts({
       layoutsDirs: './src/layouts/',
+      // Sofort laden: der Rahmen baut die Verbindung zur Chain auf, bevor die Seite startet
+      importMode: () => 'sync',
     }),
     AutoImport({
       imports: ['vue', 'vue-router', '@vueuse/core', 'vue-i18n', 'pinia'],

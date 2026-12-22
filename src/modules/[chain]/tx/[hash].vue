@@ -4,6 +4,7 @@ import DynamicComponent from '@/components/dynamic/DynamicComponent.vue';
 import { computed, ref, watch } from 'vue';
 import type { Tx, TxResponse } from '@/types';
 
+import { useRows } from '@/components/dynamic/useRows';
 import JsonTree from '@/components/JsonTree.vue';
 import { useRouter } from 'vue-router';
 
@@ -11,6 +12,7 @@ const props = defineProps(['hash', 'chain']);
 const router = useRouter();
 const searchHash = ref('');
 const searchError = ref('');
+const missing = ref(false);
 const hashPattern = /^[A-Fa-f\d]{64}$/;
 
 const blockchain = useBlockchain();
@@ -24,7 +26,13 @@ const tx = ref(
 );
 async function loadTransaction(hash: string) {
   tx.value = {} as { tx: Tx; tx_response: TxResponse };
-  tx.value = await blockchain.rpc.getTx(hash);
+  missing.value = false;
+  try {
+    const found = await blockchain.rpc.getTx(hash);
+    if (hash === props.hash) tx.value = found; // sonst wurde inzwischen eine andere geöffnet
+  } catch {
+    if (hash === props.hash) missing.value = true;
+  }
 }
 watch(() => props.hash, (hash) => {
   if (hash) void loadTransaction(hash);
@@ -32,7 +40,7 @@ watch(() => props.hash, (hash) => {
 function search() {
   const value = searchHash.value.trim();
   if (!hashPattern.test(value)) {
-    searchError.value = 'Enter a valid 64-character transaction hash.';
+    searchError.value = 'ui.hash_bad';
     return;
   }
   searchError.value = '';
@@ -50,16 +58,18 @@ const messages = computed(() => {
   );
 });
 
+const { rows, left, more } = useRows(() => messages.value);
 </script>
 <template>
   <div>
     <form class="mb-4" role="search" @submit.prevent="search">
       <div class="join flex w-full">
-        <input v-model="searchHash" type="text" class="input join-item input-sm h-10 min-w-0 flex-1 border border-base-300 bg-base-100 px-4 focus:border-primary" placeholder="Enter transaction hash" aria-label="Transaction hash" @input="searchError = ''" />
-        <button type="submit" class="btn btn-primary join-item !h-10 !min-h-10 py-0">Search</button>
+        <input v-model="searchHash" type="text" class="input join-item input-sm h-10 min-w-0 flex-1 border border-base-300 bg-base-100 px-4 focus:border-primary" :placeholder="$t('ui.hash_input')" :aria-label="$t('ui.hash_input')" @input="searchError = ''" />
+        <button type="submit" class="btn btn-primary join-item !h-10 !min-h-10 py-0">{{ $t('ui.search') }}</button>
       </div>
-      <p v-if="searchError" class="mt-2 text-sm text-error">{{ searchError }}</p>
+      <p v-if="searchError" class="mt-2 text-sm text-error">{{ $t(searchError) }}</p>
     </form>
+    <p v-if="missing" class="bg-base-100 p-4 rounded text-center">{{ $t('ui.tx_missing') }}</p>
 
     <div v-if="tx.tx_response" class="bg-base-100 px-4 pt-3 pb-4 rounded shadow mb-4">
       <h2 class="card-title truncate mb-2">{{ $t('tx.title') }}</h2>
@@ -89,7 +99,7 @@ const messages = computed(() => {
                     class="inset-x-0 inset-y-0 opacity-10 absolute"
                     :class="`bg-${tx.tx_response.code === 0 ? 'success' : 'error'}`"
                   ></span>
-                  {{ tx.tx_response.code === 0 ? 'Success' : 'Failed' }}
+                  {{ tx.tx_response.code === 0 ? $t('home.success') : $t('home.failed') }}
                 </span>
                 <span>
                   {{ tx.tx_response.code === 0 ? '' : tx?.tx_response?.raw_log }}
@@ -125,11 +135,12 @@ const messages = computed(() => {
 
     <div v-if="tx.tx_response" class="bg-base-100 px-4 pt-3 pb-4 rounded shadow mb-4">
       <h2 class="card-title truncate mb-2">{{ $t('account.messages') }}: ({{ messages.length }})</h2>
-      <div v-for="(msg, i) in messages">
+      <div v-for="(msg, i) in rows" :key="i">
         <div class="border border-slate-400 rounded-md mt-4">
           <DynamicComponent :value="msg" />
         </div>
       </div>
+      <button v-if="left" type="button" class="btn btn-xs btn-ghost mt-1" @click="more">{{ $t('json.show_more', { n: left }) }}</button>
       <div v-if="messages.length === 0">{{ $t('tx.no_messages') }}</div>
     </div>
 

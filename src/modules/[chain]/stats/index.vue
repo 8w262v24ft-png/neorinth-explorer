@@ -108,7 +108,7 @@ const sections = computed(() => {
         <RangePicker v-model="range" />
         <label class="field flex items-center gap-2 flex-1 min-w-[220px]">
           <Icon icon="mdi:magnify" class="text-lg text-secondary flex-none" />
-          <input v-model="search" type="search" class="bg-transparent outline-none w-full" :placeholder="$t('stats.find')" />
+          <input v-model="search" type="search" class="bg-transparent outline-hidden w-full" :placeholder="$t('stats.find')" />
         </label>
       </div>
       <p v-if="failed" class="text-error text-sm mb-4">{{ $t('stats.failed') }}</p>
@@ -145,6 +145,7 @@ const sections = computed(() => {
   </div>
 </template>
 <style scoped>
+@reference '../../../style.css';
 .field {
   @apply h-10 px-3 rounded-sm border border-line bg-base-100 text-main text-sm font-medium;
 }
