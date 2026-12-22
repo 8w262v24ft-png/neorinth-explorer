@@ -501,7 +501,8 @@
     "no_metamask": "MetaMask wurde in diesem Browser nicht gefunden. Installiere die Erweiterung oder öffne diese Seite im Browser der MetaMask-App.",
     "no_keplr": "Keplr wurde in diesem Browser nicht gefunden. Installiere die Erweiterung oder öffne diese Seite im Browser der Keplr-App.",
     "rejected": "In der Wallet abgelehnt. Es wurde nichts geändert.",
-    "warning": "Neorinth fragt dich nie nach deinen geheimen Wörtern."
+    "warning": "Neorinth fragt dich nie nach deinen geheimen Wörtern.",
+    "keplr_app": "Die Keplr-App lässt Neorinth hier noch nicht zu. Nutze am Handy MetaMask oder Keplr als Browser-Erweiterung am Computer."
   },
   "json": {
     "expand_all": "Alle aufklappen",

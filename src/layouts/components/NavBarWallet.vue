@@ -1,8 +1,12 @@
 <script setup lang="ts">
 import { useRoute } from 'vue-router';
-import { useBaseStore, useBlockchain, useWalletStore, useStorageStore } from '@/stores';
+import { addToKeplr } from '@/libs/keplr';
+import { useBaseStore, useBlockchain, useDashboard, useWalletStore, useStorageStore } from '@/stores';
 import { Icon } from '@iconify/vue';
 import { ref, computed } from 'vue';
+
+// Das Wallet-Widget ruft dies auf, wenn Keplr die Chain noch nicht kennt
+(window as any).neorinthKeplr = () => addToKeplr(chainStore.current || Object.values(useDashboard().chains)[0]);
 
 const route = useRoute();
 const walletStore = useWalletStore();

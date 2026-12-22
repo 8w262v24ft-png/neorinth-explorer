@@ -9,3 +9,4 @@ Das Widget in `public/widget` ist eine geänderte Fassung einer quelloffenen Vor
 - Logos und Symbole lokal, keine fremden Server, keine Chain-Registry
 - Namen der Elemente: `neorinth-connect-wallet`, `neorinth-tx-dialog`
 - Dunkler Modus: blaue Flächen und Rahmen durch die Farben des Explorers ersetzt
+- Keplr: fehlende Chain beim Verbinden automatisch eintragen, MetaMask vorausgewählt, wenn Keplr fehlt

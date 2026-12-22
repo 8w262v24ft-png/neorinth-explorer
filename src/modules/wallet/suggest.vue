@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { Icon } from '@iconify/vue';
 import { useDashboard, useBlockchain } from '@/stores';
 import type { ChainConfig } from '@/types/chaindata';
-import { CosmosRestClient } from '@/libs/client';
+import { addToKeplr, keplrChainInfo } from '@/libs/keplr';
 
 // Angaben für MetaMask. Ohne Block-Explorer: MetaMask verlinkt dort auf /tx/0x…, diese Adressen gibt es hier nicht.
 // Kürzel: MetaMask lehnt mehr als 6 Zeichen ab, darum nicht NEORINTH. Dasselbe steht in neorinthNetz() im Widget.
@@ -22,7 +22,9 @@ const selected = ref({} as ChainConfig);
 onMounted(() => {
   const chainStore = useBlockchain();
   selected.value = chainStore.current || Object.values(dashboard.chains)[0];
-  initParamsForKeplr().catch((e) => console.warn(e));
+  keplrChainInfo(selected.value)
+    .then((info) => (conf.value = JSON.stringify(info, null, 2)))
+    .catch((e) => console.warn(e));
   // Am Handy gibt es MetaMask nur in der App: die Seite dort öffnen
   setTimeout(() => {
     if (!(window as any).ethereum && /android|iphone|ipad|mobile/i.test(navigator.userAgent)) {
@@ -30,69 +32,6 @@ onMounted(() => {
     }
   }, 500);
 });
-
-async function initParamsForKeplr() {
-  const chain = selected.value;
-  if (!chain.endpoints?.rest?.at(0)) throw new Error('Endpoint does not set');
-  const client = CosmosRestClient.newDefault(chain.endpoints.rest?.at(0)?.address || '');
-  const b = await client.getBaseBlockLatest();
-  const chainid = b.block.header.chain_id;
-
-  const gasPriceStep = chain.keplrPriceStep || {
-    low: 0.01,
-    average: 0.025,
-    high: 0.03,
-  };
-  const coinDecimals =
-    chain.assets[0].denom_units.find((x) => x.denom === chain.assets[0].symbol.toLowerCase())?.exponent || 6;
-  conf.value = JSON.stringify(
-    {
-      chainId: chainid,
-      chainName: chain.chainName,
-      rpc: chain.endpoints?.rpc?.at(0)?.address,
-      rest: chain.endpoints?.rest?.at(0)?.address,
-      bip44: {
-        coinType: Number(chain.coinType),
-      },
-      coinType: Number(chain.coinType),
-      bech32Config: {
-        bech32PrefixAccAddr: chain.bech32Prefix,
-        bech32PrefixAccPub: `${chain.bech32Prefix}pub`,
-        bech32PrefixValAddr: `${chain.bech32Prefix}valoper`,
-        bech32PrefixValPub: `${chain.bech32Prefix}valoperpub`,
-        bech32PrefixConsAddr: `${chain.bech32Prefix}valcons`,
-        bech32PrefixConsPub: `${chain.bech32Prefix}valconspub`,
-      },
-      currencies: [
-        {
-          coinDenom: chain.assets[0].symbol,
-          coinMinimalDenom: chain.assets[0].base,
-          coinDecimals,
-          coinGeckoId: chain.assets[0].coingecko_id || 'unknown',
-        },
-      ],
-      feeCurrencies: [
-        {
-          coinDenom: chain.assets[0].symbol,
-          coinMinimalDenom: chain.assets[0].base,
-          coinDecimals,
-          coinGeckoId: chain.assets[0].coingecko_id || 'unknown',
-          gasPriceStep,
-        },
-      ],
-      gasPriceStep,
-      stakeCurrency: {
-        coinDenom: chain.assets[0].symbol,
-        coinMinimalDenom: chain.assets[0].base,
-        coinDecimals,
-        coinGeckoId: chain.assets[0].coingecko_id || 'unknown',
-      },
-      features: chain.keplrFeatures || [],
-    },
-    null,
-    '\t'
-  );
-}
 
 function message(e: any) {
   return e?.code === 4001 || /reject/i.test(e?.message || '') ? t('wallet_setup.rejected') : e?.message || String(e);
@@ -132,18 +71,10 @@ async function addToMetamask() {
   }
 }
 
-async function addToKeplr() {
-  const wallet = (window as any).keplr;
-  if (!wallet) {
-    keplr.value = { ok: false, text: t('wallet_setup.no_keplr') };
-    return;
-  }
+async function setupKeplr() {
   keplr.value = { ok: false, text: '' };
   try {
-    if (!conf.value) await initParamsForKeplr();
-    const params = JSON.parse(conf.value);
-    await wallet.experimentalSuggestChain(params);
-    await wallet.enable(params.chainId);
+    await addToKeplr(selected.value);
     keplr.value = { ok: true, text: t('wallet_setup.done_keplr') };
   } catch (e) {
     keplr.value = { ok: false, text: message(e) };
@@ -213,7 +144,7 @@ const fields = [
           <img src="/widget/logos/keplr-logo.svg" alt="" class="w-10 h-10" />
           <h2 class="text-lg font-semibold text-main">Keplr</h2>
         </div>
-        <button class="btn btn-primary w-full mt-5" @click="addToKeplr">{{ $t('wallet_setup.add_keplr') }}</button>
+        <button class="btn btn-primary w-full mt-5" @click="setupKeplr">{{ $t('wallet_setup.add_keplr') }}</button>
         <p v-if="keplr.text" class="mt-3 text-sm" :class="keplr.ok ? 'text-success' : 'text-error'" role="status">
           {{ keplr.text }}
         </p>

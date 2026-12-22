@@ -121876,7 +121876,13 @@ class KeplerWallet {
     this.registry = o, this.conf = n;
   }
   async getAccounts() {
-    return await window.keplr.enable(this.chainId), window.getOfflineSigner(this.chainId).getAccounts();
+    try {
+      await window.keplr.enable(this.chainId);
+    } catch (e) {
+      if (!window.neorinthKeplr || !/chain info/i.test(e && e.message || e)) throw e;
+      await window.neorinthKeplr();
+    }
+    return window.getOfflineSigner(this.chainId).getAccounts();
   }
   supportCoinType(n) {
     return Promise.resolve(!0);
@@ -172181,7 +172187,7 @@ const emptyIcon = {
   emits: ["connect", "disconnect", "update", "keplr-config"],
   setup(e, { emit: n }) {
     var j;
-    const o = e, d = ref(!1), u = ref(!1), c = ref(""), y = ref(WalletName.Keplr), I = [
+    const o = e, d = ref(!1), u = ref(!1), c = ref(""), y = ref(!window.keplr && window.ethereum ? WalletName.Metamask : WalletName.Keplr), I = [
       {
         wallet: WalletName.Keplr,
         logo: "/widget/logos/keplr-logo.svg"
@@ -172230,7 +172236,7 @@ const emptyIcon = {
           }
           u.value = !1;
         }).catch((L) => {
-          c.value = L;
+          c.value = L && L.message || String(L);
         });
       } catch (ue) {
         c.value = ue.message;
@@ -172336,7 +172342,7 @@ const emptyIcon = {
               ], 8, _hoisted_21$1))), 128))
             ]),
             withDirectives(createBaseVNode("div", _hoisted_25$1, [
-              createBaseVNode("span", null, toDisplayString(c.value) + ".", 1),
+              createBaseVNode("span", null, toDisplayString(c.value), 1),
               withDirectives(createBaseVNode("div", null, [
                 createBaseVNode("a", {
                   href: q.value,

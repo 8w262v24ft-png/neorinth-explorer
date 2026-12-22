@@ -509,6 +509,7 @@
     "no_metamask": "MetaMask was not found in this browser. Install the extension or open this page in the MetaMask app browser.",
     "no_keplr": "Keplr was not found in this browser. Install the extension or open this page in the Keplr app browser.",
     "rejected": "Declined in the wallet. Nothing was changed.",
-    "warning": "Neorinth will never ask for your secret recovery phrase."
+    "warning": "Neorinth will never ask for your secret recovery phrase.",
+    "keplr_app": "The Keplr app does not accept Neorinth here yet. Use MetaMask on your phone, or the Keplr browser extension on a computer."
   }
 }
