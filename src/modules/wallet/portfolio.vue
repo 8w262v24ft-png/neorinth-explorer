@@ -1,329 +1,110 @@
 <script lang="ts" setup>
+import { computed, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { CosmosRestClient } from '@/libs/client';
-import type { Coin, Delegation } from '@/types';
-import { ref, watchEffect } from 'vue';
+import { useBlockchain, useFormatter, useStorageStore } from '@/stores';
+import type { Coin } from '@/types';
+import ShareChart from '@/components/charts/ShareChart.vue';
 import type { AccountEntry } from './utils';
-import { computed } from 'vue';
-import { useBaseStore, useBlockchain, useFormatter, useStorageStore } from '@/stores';
-import DonutChart from '@/components/charts/DonutChart.vue';
-import ApexCharts from 'vue3-apexcharts';
-import { get } from '@/libs';
-import { getMarketPriceChartConfig } from '@/components/charts/apexChartConfig';
 
-const format = useFormatter();
-const storageStore = useStorageStore();
-const conf = ref(JSON.parse(storageStore.currentStorage.getItem('imported-addresses') || localStorage.getItem('imported-addresses') || '{}') as Record<string, AccountEntry[]>);
-const chainStore = useBlockchain();
-const balances = ref({} as Record<string, Coin[]>);
-const delegations = ref({} as Record<string, Delegation[]>);
-const tokenMeta = ref({} as Record<string, AccountEntry>);
-
-const priceloading = ref(false);
-const currency = ref(localStorage.getItem('currency') || 'usd');
-
-const prices = ref(
-  [] as {
-    id: string;
-    symbol: string;
-    name: string;
-    image: string;
-    current_price: number;
-    market_cap: number;
-    market_cap_rank: number;
-    fully_diluted_valuation: number;
-    total_volume: number;
-    high_24h: number;
-    low_24h: number;
-    price_change_24h: number;
-    price_change_percentage_24h: number;
-    market_cap_change_24h: number;
-    market_cap_change_percentage_24h: number;
-    circulating_supply: number;
-    total_supply: number;
-    max_supply: number;
-    ath: number;
-    ath_change_percentage: number;
-    ath_date: string;
-    atl: string;
-    atl_change_percentage: number;
-    atl_date: string;
-    roi: string;
-    last_updated: string;
-    sparkline_in_7d: { prices: number[] };
-  }[]
-);
-
-const loading = ref(0);
-const loaded = ref(0);
-watchEffect(() => {
-  if (loading.value > 0 && loading.value === loaded.value) {
-    if (!priceloading.value) {
-      priceloading.value = true;
-      loadPrice();
-    }
-  }
-});
-
-Object.values(conf.value).forEach((imported) => {
-  if (imported)
-    imported.forEach((x) => {
-      if (x.endpoint && x.address) {
-        loading.value += 1;
-        const endpoint = chainStore.randomEndpoint(x.chainName);
-        const client = CosmosRestClient.newDefault(endpoint?.address || x.endpoint);
-        client
-          .getBankBalances(x.address)
-          .then((res) => {
-            const bal = res.balances.filter((x) => x.denom.length < 10);
-            if (bal) balances.value[x.address || ''] = bal;
-            bal.forEach((b) => {
-              tokenMeta.value[b.denom] = x;
-            });
-          })
-          .finally(() => {
-            loaded.value += 1;
-          });
-        client.getStakingDelegations(x.address).then((res) => {
-          if (res && res.delegation_responses) delegations.value[x.address || ''] = res.delegation_responses;
-          res.delegation_responses.forEach((del) => {
-            tokenMeta.value[del.balance.denom] = x;
-          });
-        });
-      }
-    });
-});
-
-const tokenQty = computed(() => {
-  const values = {} as Record<string, { coinId: string; qty: number }>;
-  Object.values(balances.value).forEach((b) => {
-    b.forEach((coin) => {
-      const v = format.tokenDisplayNumber(coin);
-      if (v) {
-        if (values[coin.denom]) {
-          values[coin.denom].qty += v;
-        } else {
-          values[coin.denom] = { qty: v, coinId: format.findGlobalAssetConfig(coin.denom)?.coingecko_id || '' };
-        }
-      }
-    });
-  });
-  Object.values(delegations.value).forEach((b) => {
-    b.forEach((d) => {
-      const v = format.tokenDisplayNumber(d.balance);
-      if (v) {
-        if (values[d.balance.denom]) {
-          values[d.balance.denom].qty += v;
-        } else {
-          values[d.balance.denom] = {
-            qty: v,
-            coinId: format.findGlobalAssetConfig(d.balance.denom)?.coingecko_id || '',
-          };
-        }
-      }
-    });
-  });
-  return values;
-});
-
-const tokenValues = computed(() => {
-  const values = {} as Record<string, number>;
-  Object.keys(tokenQty.value).forEach((k) => {
-    const x = tokenQty.value[k];
-    const marketData = prices.value.find((p: any) => p.id === x.coinId);
-    values[k] = marketData ? x.qty * marketData.current_price : 0;
-  });
-  return values;
-});
-
-const totalValue = computed(() => {
-  return Object.values(tokenValues.value).reduce((a, s) => a + s, 0);
-});
-
-const tokenList = computed(() => {
-  const list = [] as {
-    denom: string;
-    value: number;
-    logo: string;
-    chainName: string;
-    percentage: number;
-  }[];
-  Object.keys(tokenValues.value).map((x) => {
-    list.push({
-      denom: x,
-      value: tokenValues.value[x],
-      chainName: tokenMeta.value[x]?.chainName,
-      logo: tokenMeta.value[x]?.logo,
-      percentage: tokenValues.value[x] / totalValue.value,
-    });
-  });
-  return list.filter((x) => x.value > 0).sort((a, b) => b.value - a.value);
-});
-
-function loadPrice() {
-  localStorage.setItem('currency', currency.value);
+interface Row {
+  account: AccountEntry;
+  denom: string;
+  available: bigint;
+  staked: bigint;
 }
-const totalChangeIn24 = computed(() => {
-  return Object.values(tokenQty.value)
-    .map((x) => {
-      const marketData = prices.value.find((p: any) => p.id === x.coinId);
-      if (marketData) return x.qty * (marketData.price_change_24h || 0);
-      return 0;
-    })
-    .reduce((s, c) => s + c, 0);
-});
-// Compute data for trend chart
-const changeData = computed(() => {
-  const vals = Object.keys(tokenQty.value)
-    .map((denom) => {
-      const token = tokenQty.value[denom];
-      const marketData: any = prices.value.find((x) => x.id === token.coinId);
-      if (marketData) {
-        return marketData.sparkline_in_7d?.price.map((p: number) => p * token.qty) as number[];
-      }
-      return [];
-    })
-    .filter((x) => x.length > 0);
 
-  const width = vals.at(0)?.length || 0;
-  const sum = new Array(width).fill(0);
+const { t } = useI18n();
+const format = useFormatter();
+const chainStore = useBlockchain();
+const storage = useStorageStore();
 
-  for (let i = 0; i < width; i++) {
-    for (let j = 0; j < vals.length; j++) {
-      sum[i] += vals.at(j)?.at(i) || 0;
-    }
+function saved(): AccountEntry[] {
+  try {
+    const raw = storage.currentStorage.getItem('imported-addresses') || localStorage.getItem('imported-addresses') || '{}';
+    return (Object.values(JSON.parse(raw)) as AccountEntry[][]).flat().filter((x) => x?.address && x.endpoint);
+  } catch {
+    return [];
   }
+}
 
-  return [{ name: 'value', data: sum }];
+const rows = ref<Row[]>([]);
+const failed = ref(false);
+const accounts = saved();
+const loading = ref(accounts.length > 0);
+
+async function load(account: AccountEntry) {
+  const endpoint = chainStore.randomEndpoint(account.chainName);
+  const client = CosmosRestClient.newDefault(endpoint?.address || account.endpoint!);
+  const [bank, staking] = await Promise.all([
+    client.getBankBalances(account.address),
+    client.getStakingDelegations(account.address),
+  ]);
+  const byDenom: Record<string, Row> = {};
+  const row = (denom: string) => (byDenom[denom] ??= { account, denom, available: 0n, staked: 0n });
+  bank.balances?.forEach((c) => (row(c.denom).available += BigInt(c.amount)));
+  staking.delegation_responses?.forEach((d) => (row(d.balance.denom).staked += BigInt(d.balance.amount)));
+  rows.value.push(...Object.values(byDenom));
+}
+Promise.allSettled(accounts.map(load)).then((done) => {
+  failed.value = done.some((x) => x.status === 'rejected');
+  loading.value = false;
 });
 
-const baseStore = useBaseStore();
-const chartConfig = computed(() => {
-  const theme = baseStore.theme;
-  const labels = [] as any[];
-  const time = new Date().getTime();
-  for (let i = 0; i < 168; i++) {
-    // only works for 14d
-    labels.unshift(time - i * 2 * 60 * 60 * 1000);
-  }
-  return getMarketPriceChartConfig(theme, labels);
-});
+const coin = (denom: string, amount: bigint): Coin => ({ denom, amount: String(amount) });
+const show = (denom: string, amount: bigint) => format.formatToken(coin(denom, amount), true, '0,0.[0000]');
 
-const currencySign = computed(() => {
-  switch (currency.value) {
-    case 'usd':
-      return '$';
-    case 'cny':
-      return '¥';
-    case 'eur':
-      return '€';
-    case 'hkd':
-      return 'HK$';
-    case 'jpy':
-      return '¥';
-    case 'sdg':
-      return 'S$';
-    case 'krw':
-      return '₩';
-    case 'btc':
-      return 'BTC';
-    case 'eth':
-      return 'ETH';
-  }
-  return '$';
+const totals = computed(() => {
+  const out: Record<string, { denom: string; available: bigint; staked: bigint }> = {};
+  rows.value.forEach((r) => {
+    const x = (out[r.denom] ??= { denom: r.denom, available: 0n, staked: 0n });
+    x.available += r.available;
+    x.staked += r.staked;
+  });
+  return Object.values(out);
 });
+const parts = (x: { denom: string; available: bigint; staked: bigint }) => [
+  { label: t('portfolio.available'), value: format.tokenAmountNumber(coin(x.denom, x.available)), color: 'hsl(var(--in))' },
+  { label: t('portfolio.staked'), value: format.tokenAmountNumber(coin(x.denom, x.staked)), color: 'hsl(var(--wa))' },
+];
 </script>
 <template>
-  <div class="overflow-x-auto w-full rounded-md">
-    <div class="flex flex-wrap justify-between bg-base-100 p-5">
-      <div class="min-w-0">
-        <h2 class="text-2xl font-bold leading-7 sm:!truncate sm:!text-3xl sm:!tracking-tight">Portfolio</h2>
-        <div>
-          <div class="flex items-center text-sm">
-            Currency:
-            <select v-model="currency" @change="loadPrice" class="ml-1 uppercase">
-              <option>usd</option>
-              <option>cny</option>
-              <option>eur</option>
-              <option>hkd</option>
-              <option>jpy</option>
-              <option>sgd</option>
-              <option>krw</option>
-              <option>btc</option>
-              <option>eth</option>
-            </select>
-          </div>
-        </div>
-      </div>
-      <div class="text-right">
-        <div>Total Value</div>
-        <div class="text-success font-bold">
-          {{ currencySign }} {{ format.formatNumber(totalValue, '0,0.[00]') }}
-        </div>
-        <div
-          class="text-xs"
-          :class="{
-            'text-success': totalChangeIn24 > 0,
-            'text-error': totalChangeIn24 < 0,
-          }"
-        >
-          {{ format.formatNumber(totalChangeIn24, '+0,0.[00]') }}
-        </div>
-      </div>
+  <div class="bg-base-100 rounded-md p-5">
+    <h2 class="text-2xl font-bold">{{ $t('portfolio.title') }}</h2>
+    <div v-if="loading" class="py-10 text-center"><span class="loading loading-spinner"></span></div>
+    <p v-else-if="failed" class="alert alert-error my-4" role="alert">{{ $t('portfolio.failed') }}</p>
+    <p v-else-if="!rows.length" class="py-10 text-center text-secondary">{{ $t('portfolio.empty') }}</p>
+    <div v-for="x in totals" :key="x.denom" class="grid md:!grid-cols-2 items-center gap-4 my-6">
+      <ShareChart :parts="parts(x)" />
+      <dl class="text-center">
+        <dt class="text-secondary">{{ $t('portfolio.total') }}</dt>
+        <dd class="text-2xl font-bold text-main">{{ show(x.denom, x.available + x.staked) }}</dd>
+      </dl>
     </div>
-    <div class="bg-base-100">
-      <div v-if="tokenList" class="grid grid-cols-1 md:grid-cols-3">
-        <div>
-          <DonutChart
-            height="280"
-            :series="Object.values(tokenValues)"
-            :labels="Object.keys(tokenValues).map((x) => format.tokenDisplayDenom(x)?.toUpperCase())"
-          />
-        </div>
-        <div class="md:col-span-2">
-          <ApexCharts
-            type="area"
-            height="280"
-            :options="chartConfig"
-            :series="changeData"
-          />
-        </div>
-      </div>
-      <div class="overflow-x-auto mt-4">
-        <table class="table w-full">
-          <thead class="bg-base-200">
-            <tr>
-              <th>Token</th>
-              <th class="text-right">Value</th>
-              <th class="text-right">Percent</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="(x, index) in tokenList" :key="index">
-              <td>
-                <div class="flex gap-1 text-xs items-center">
-                  <div class="avatar">
-                    <div class="mask mask-squircle w-6 h-6 mr-2">
-                      <img :src="x.logo" :alt="x.chainName" />
-                    </div>
-                  </div>
-                  <span class="uppercase font-bold text-lg">{{ format.tokenDisplayDenom(x.denom) }}</span> @
-                  <span class="capitalize">{{ x.chainName }} </span>
-                </div>
-              </td>
-              <td class="text-right">
-                {{ currencySign }}{{ format.formatNumber(x.value, '0,0.[00]') }}
-              </td>
-              <td class="text-right">{{ format.percent(x.percentage) }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="p-4 text-center" v-if="tokenList.length === 0">No Data</div>
+    <div v-if="rows.length" class="overflow-x-auto">
+      <table class="table w-full">
+        <thead class="bg-base-200">
+          <tr>
+            <th>{{ $t('portfolio.address') }}</th>
+            <th class="text-right">{{ $t('portfolio.available') }}</th>
+            <th class="text-right">{{ $t('portfolio.staked') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="r in rows" :key="r.account.address + r.denom">
+            <td>
+              <RouterLink class="text-primary" :to="`/${r.account.chainName}/account/${r.account.address}`">
+                {{ r.account.address.slice(0, 14) }}…{{ r.account.address.slice(-6) }}
+              </RouterLink>
+            </td>
+            <td class="text-right">{{ show(r.denom, r.available) }}</td>
+            <td class="text-right">{{ show(r.denom, r.staked) }}</td>
+          </tr>
+        </tbody>
+      </table>
     </div>
-    <div class="text-center my-5 bg-base-200">
-      <RouterLink to="./accounts" class="btn btn-link"
-        >Add More Asset</RouterLink
-      >
+    <div class="text-center mt-5">
+      <RouterLink to="./accounts" class="btn btn-link">{{ $t('portfolio.add') }}</RouterLink>
     </div>
   </div>
 </template>

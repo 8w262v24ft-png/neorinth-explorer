@@ -1,7 +1,8 @@
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n';
 import { useBlockchain, useFormatter, useStakingStore, useTxDialog } from '@/stores';
 import DynamicComponent from '@/components/dynamic/DynamicComponent.vue';
-import DonutChart from '@/components/charts/DonutChart.vue';
+import ShareChart from '@/components/charts/ShareChart.vue';
 import { computed, ref } from '@vue/reactivity';
 import { onMounted } from 'vue';
 import { Icon } from '@iconify/vue';
@@ -34,7 +35,7 @@ const publicKeyCopied = ref(false);
 const copiedTxHash = ref('');
 const EVM_ADDRESS_RE = /^0x[0-9a-fA-F]{40}$/;
 const ofacSanctioned = ref(false);
-const chart = {};
+const { t } = useI18n();
 onMounted(() => {
   loadAccount(props.address);
 });
@@ -60,7 +61,19 @@ const totalAmountByCategory = computed(() => {
   return [sumBal, sumDel, sumRew, sumUn];
 });
 
-const labels = ['Balance', 'Delegation', 'Reward', 'Unbonding'];
+// same colours as the icons in the list next to the chart
+const parts = computed(() =>
+  [
+    ['account.balance', 'in'],
+    ['account.delegation', 'wa'],
+    ['account.rewards', 'su'],
+    ['account.unbonding', 'er'],
+  ].map(([label, color], i) => ({
+    label: t(label),
+    color: `hsl(var(--${color}))`,
+    value: totalAmountByCategory.value[i],
+  }))
+);
 
 const totalAmount = computed(() => {
   return totalAmountByCategory.value.reduce((p, c) => c + p, 0);
@@ -249,7 +262,7 @@ function mapAmount(events: { type: string; attributes: { key: string; value: str
       </div>
       <div class="grid md:!grid-cols-3">
         <div class="md:!col-span-1">
-          <DonutChart :series="totalAmountByCategory" :labels="labels" />
+          <ShareChart :parts="parts" />
         </div>
         <div class="mt-4 md:!col-span-2 md:!mt-0 md:!ml-4">
           <!-- list-->

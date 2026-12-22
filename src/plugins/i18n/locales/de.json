@@ -1,4 +1,14 @@
 {
+  "portfolio": {
+    "title": "Portfolio",
+    "available": "Verfügbar",
+    "staked": "Delegiert",
+    "total": "Gesamt",
+    "empty": "Noch keine Konten gespeichert.",
+    "failed": "Ein Teil der Daten konnte nicht geladen werden. Bitte die Seite neu laden.",
+    "add": "Konto hinzufügen",
+    "address": "Adresse"
+  },
   "module": {
     "dashboard": "Dashboard",
     "blocks": "Blöcke",
@@ -59,8 +69,9 @@
     "action": "Aktion",
     "unbonding_delegations": "Unbonding-Delegationen",
     "creation_height": "Erstellungshöhe",
-    "initial_balance": "Anfangsbilanz",
-    "balance": "Bilanz",
+    "initial_balance": "Anfangsguthaben",
+    "balance": "Guthaben",
+    "unbonding": "Wird frei",
     "completion_time": "Abschlusszeit",
     "transactions": "Transaktionen",
     "no_transactions": "Keine Transaktionen",
@@ -188,6 +199,8 @@
     "btn_in": "Eingehend"
   },
   "staking": {
+    "commission_updated": "Geändert am",
+    "commission_max": "Höchstens",
     "inflation": "Inflation",
     "unbonding_time": "Unbonding-Zeit",
     "double_sign_slashing": "Doppelte Signatur-Strafe",

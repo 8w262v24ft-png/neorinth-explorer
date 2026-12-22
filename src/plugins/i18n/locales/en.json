@@ -1,4 +1,14 @@
 {
+  "portfolio": {
+    "title": "Portfolio",
+    "available": "Available",
+    "staked": "Delegated",
+    "total": "Total",
+    "empty": "No accounts saved yet.",
+    "failed": "Some data could not be loaded. Please reload the page.",
+    "add": "Add account",
+    "address": "Address"
+  },
   "module": {
     "dashboard": "Dashboard",
     "blocks": "Blocks",
@@ -61,6 +71,7 @@
     "creation_height": "Creation Height",
     "initial_balance": "Initial Balance",
     "balance": "Balance",
+    "unbonding": "Unbonding",
     "completion_time": "Completion Time",
     "transactions": "Transactions",
     "no_transactions": "No Transactions",
@@ -190,6 +201,8 @@
     "btn_in": "In"
   },
   "staking": {
+    "commission_updated": "Updated",
+    "commission_max": "Max",
     "inflation": "Inflation",
     "unbonding_time": "Unbonding Time",
     "double_sign_slashing": "Double Sign Slashing",
