@@ -132,11 +132,9 @@ export const useParamStore = defineStore('paramstore', {
       if (excludes && excludes.indexOf('mint') > -1) {
         return;
       }
-      // this.getMintingInflation().then(res => {
-      //     const chainIndex = this.chain.items.findIndex(x => x.subtitle === 'inflation')
-      //     this.chain.items[chainIndex].value = `${percent(res)}%`
-      // })
-      const res = await this.getMintParam();
+      const { inflation } = await this.blockchain.rpc.getMintInflation();
+      const item = this.chain.items.find((x) => x.subtitle === 'inflation');
+      if (item) item.value = `${percent(Number(inflation))}%`;
     },
     async handleSlashingParams() {
       const res = await this.getSlashingParams();

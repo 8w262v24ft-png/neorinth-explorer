@@ -13,7 +13,7 @@ const chainStore = useBlockchain();
 const format = useFormatter();
 const storageStore = useStorageStore();
 const sourceAddress = ref(''); //
-const sourceHdPath = ref("m/44/118/0'/0/0"); //
+const sourceHdPath = ref("m/44'/60'/0'/0/0"); //
 const selectedSource = ref({} as LocalKey); //
 const importStep = ref('step1');
 
@@ -206,7 +206,7 @@ async function loadBalances(chainName: string, endpoint: string, address: string
             </div>
           </div>
         </div>
-        <div class="flex flex-col text-right">
+        <div v-if="totalValue" class="flex flex-col text-right">
           <span>{{ $t('ui.total_value') }}</span>
           <span class="text-xl text-success font-bold">${{ format.formatNumber(totalValue, '0,0.[00]') || 0 }}</span>
           <span class="text-sm" :class="format.color(totalChange)">{{
@@ -291,12 +291,13 @@ async function loadBalances(chainName: string, endpoint: string, address: string
                   <img :src="x.account.logo" class="w-6 h-6 mr-2" />
                   <span class="font-bold"
                     >{{ format.formatToken(x.delegation, true, '0,0.[00]', 'all') }} <br /><span
+                      v-if="x.delegation.value"
                       class="text-xs"
                       :class="format.color(x.delegation.change24h)"
                       >{{ format.formatNumber(x.delegation.change24h, '+0.[00]') }}%</span
                     ></span
                   >
-                  <span class="float-right text-right"
+                  <span v-if="x.delegation.value" class="float-right text-right"
                     >${{ format.formatNumber(x.delegation.value, '0,0.[00]') }}<br /><span
                       class="text-xs"
                       :class="format.color(x.delegation.change24h)"
@@ -324,12 +325,13 @@ async function loadBalances(chainName: string, endpoint: string, address: string
                   <img :src="s.account.logo" class="w-6 h-6 mr-2" />
                   <span class="font-bold"
                     >{{ format.formatToken(x, true, '0,0.[00]', 'all') }} <br /><span
+                      v-if="x.value"
                       class="text-xs"
                       :class="format.color(x.change24h)"
                       >{{ format.formatNumber(x.change24h, '+0.[00]') }}%</span
                     ></span
                   >
-                  <span class="float-right text-right"
+                  <span v-if="x.value" class="float-right text-right"
                     >${{ format.formatNumber(x.value, '0,0.[00]') }}<br /><span
                       class="text-xs"
                       :class="format.color(x.change24h)"
@@ -377,7 +379,7 @@ async function loadBalances(chainName: string, endpoint: string, address: string
               :placeholder="$t('ui.input_address')"
               @change="importStep = 'step2'"
             />
-            <input v-model="sourceHdPath" class="input w-full input-sm" placeholder="m/44/118/0'/0/0" />
+            <input v-model="sourceHdPath" class="input w-full input-sm" placeholder="m/44'/60'/0'/0/0" />
           </label>
         </div>
         <div

@@ -1,7 +1,7 @@
 // Run with: yarn test
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { checksumOk, fromBase, fromEth, readAddress, toBase, toEth } from '../src/wallet/tx.ts';
+import { broadcast, checksumOk, fromBase, fromEth, hashTx, readAddress, toBase, toEth } from '../src/wallet/tx.ts';
 
 const GOOD = '0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed'; // example of EIP-55
 
@@ -28,4 +28,23 @@ test('amounts are exact', () => {
     assert.equal(toBase(bad, 18), undefined, bad);
   assert.equal(fromBase('1500000000000000000', 18), '1.5');
   assert.equal(fromBase('123456789012345678901234567', 18), '123456789.012345678901234567');
+});
+
+test('a lost answer while sending never looks like a refusal', async () => {
+  const bytes = Uint8Array.of(1, 2, 3);
+  const id = hashTx(bytes);
+  const answer = (x: any) => (globalThis.fetch = (async () => (x instanceof Error ? Promise.reject(x) : { json: async () => x })) as any);
+  const real = globalThis.fetch;
+  try {
+    for (const x of [{ tx_response: { code: 0 } }, { tx_response: { code: 19, raw_log: 'in cache' } }, new TypeError('Failed to fetch'), { code: 14, message: 'unavailable' }]) {
+      answer(x);
+      assert.equal(await broadcast('', bytes), id);
+    }
+    for (const x of [{ tx_response: { code: 5, raw_log: 'insufficient funds' } }, { code: 3, message: 'invalid' }]) {
+      answer(x);
+      await assert.rejects(broadcast('', bytes));
+    }
+  } finally {
+    globalThis.fetch = real;
+  }
 });

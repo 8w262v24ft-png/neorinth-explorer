@@ -11,6 +11,16 @@ export function getLocalChains() {
   return 'osmosis';
 }
 
+/** A reverted EVM call is included with code 0 and only says so in an event. Returns the reason, or '' if it worked. */
+export function txError(tx: any): string {
+  if (Number(tx?.code)) return tx.raw_log || `code ${tx.code}`;
+  const failed = (tx?.events || [])
+    .filter((e: any) => e.type === 'ethereum_tx')
+    .flatMap((e: any) => e.attributes)
+    .find((a: any) => a.key === 'ethereumTxFailed');
+  return failed ? failed.value || 'execution reverted' : '';
+}
+
 export const percent = (num: number) => {
   return parseFloat((num * 100).toFixed(2));
 };

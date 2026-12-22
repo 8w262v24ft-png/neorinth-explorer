@@ -1,6 +1,6 @@
 import { useDashboard } from '@/stores';
 import type { Coin } from '@/types';
-import { fromBech32, toBech32 } from '@cosmjs/encoding';
+import { readAddress } from '@/wallet/tx';
 import { decryptWallet } from '@/utils/crypto';
 
 export interface AccountEntry {
@@ -50,13 +50,14 @@ export function scanCompatibleAccounts(keys: LocalKey[]) {
   const available = [] as AccountEntry[];
   keys.forEach((wallet) => {
     Object.values(dashboard.chains).forEach((chain) => {
-      const { data } = fromBech32(wallet.cosmosAddress);
+      const address = readAddress(wallet.cosmosAddress, chain.bech32Prefix);
+      if (!address) return; // still typing, or not an address
       available.push({
         chainName: chain.chainName,
         logo: chain.logo,
-        address: toBech32(chain.bech32Prefix, data),
+        address,
         coinType: chain.coinType,
-        compatiable: wallet.hdPath.indexOf(chain.coinType) > 0,
+        compatiable: wallet.hdPath.split('/')[2]?.replace("'", '') === String(chain.coinType),
         endpoint: chain.endpoints.rest?.at(0)?.address,
       });
     });

@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import { txError } from '@/libs/utils';
 import { formatSeconds } from '@/libs/utils';
 import { useBaseStore, useBlockchain, useFormatter } from '@/stores';
 import {
@@ -82,7 +83,7 @@ function fetchSendingTxs(channel: string, port: string, pageNum = 0) {
   txs.value = {} as PaginatedTxs;
   chainStore.rpc
     .getTxs(
-      "?order_by=2&events=send_packet.packet_src_channel='{channel}'&events=send_packet.packet_src_port='{port}'",
+      "?events=send_packet.packet_src_channel='{channel}'&events=send_packet.packet_src_port='{port}'",
       { channel, port },
       page.value
     )
@@ -100,7 +101,7 @@ function fetchRecevingTxs(channel: string, port: string, pageNum = 0) {
   txs.value = {} as PaginatedTxs;
   chainStore.rpc
     .getTxs(
-      "?order_by=2&events=recv_packet.packet_dst_channel='{channel}'&events=recv_packet.packet_dst_port='{port}'",
+      "?events=recv_packet.packet_dst_channel='{channel}'&events=recv_packet.packet_dst_port='{port}'",
       { channel, port },
       page.value
     )
@@ -349,7 +350,7 @@ function color(v: string) {
               <div class="flex">
                 {{ format.messages(resp.tx.body.messages) }}
                 <Icon
-                  v-if="resp.code === 0"
+                  v-if="!txError(resp)"
                   icon="mdi-check"
                   class="text-success text-lg"
                 />

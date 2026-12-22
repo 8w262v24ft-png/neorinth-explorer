@@ -17,6 +17,7 @@ const dialog = useTxDialog();
 const stakingStore = useStakingStore();
 const chainStore = useBlockchain();
 
+const missing = ref(false);
 // Below only the number from the answer is used: the chain reads 010 in a link as 8, JavaScript as 10
 store.fetchProposal(props.proposal_id).then((res) => {
   let proposalDetail = reactive(res.proposal);
@@ -62,6 +63,8 @@ store.fetchProposal(props.proposal_id).then((res) => {
       });
     }
   }
+}).catch(() => {
+  if (!proposal.value.proposal_id) missing.value = true;
 });
 
 function addCurrentParams(res: any) {
@@ -116,7 +119,7 @@ const upgradeCountdown = computed((): number => {
     const base = useBaseStore();
     const current = Number(base.latest?.block?.header?.height || 0);
     return (
-      (height - current) * Number((base.blocktime / 1000).toFixed()) * 1000
+      (height - current) * base.blocktime
     );
   }
   const now = new Date();
@@ -215,7 +218,8 @@ function metaItem(metadata: string | undefined): { title: string; summary: strin
 </script>
 
 <template>
-  <div>
+  <p v-if="missing" class="bg-base-100 p-4 rounded text-center">{{ $t('ui.proposal_missing') }}</p>
+  <div v-else>
     <div class="bg-base-100 px-4 pt-3 pb-4 rounded mb-4 shadow">
       <h2
         class="card-title flex flex-col md:!justify-between md:!flex-row mb-2"
@@ -268,11 +272,13 @@ function metaItem(metadata: string | undefined): { title: string; summary: strin
         </div>
         <div class="mt-6 grid grid-cols-2">
           <label
+            v-if="proposal.status === 'PROPOSAL_STATUS_VOTING_PERIOD'"
             class="btn btn-primary float-right btn-sm mx-1"
             @click="dialog.open('vote', { proposal_id: proposal.proposal_id, title: proposal.title })"
             >{{ $t('gov.btn_vote') }}</label
           >
           <label
+            v-if="['PROPOSAL_STATUS_DEPOSIT_PERIOD', 'PROPOSAL_STATUS_VOTING_PERIOD'].includes(proposal.status)"
             class="btn btn-primary float-right btn-sm mx-1"
             @click="dialog.open('deposit', { proposal_id: proposal.proposal_id, title: proposal.title })"
             >{{ $t('gov.btn_deposit') }}</label
@@ -342,20 +348,17 @@ function metaItem(metadata: string | undefined): { title: string; summary: strin
             </div>
             <div class="pl-5 text-sm">
               {{ $t('gov.current_status') }}:
-              {{ $t(`gov.proposal_statuses.${proposal.status}`) }}
+              {{ proposal.status ? $t(`gov.proposal_statuses.${proposal.status}`) : '' }}
             </div>
           </div>
 
-          <div class="mt-4" v-if="proposal?.content?.['@type']?.endsWith('SoftwareUpgradeProposal')">
+          <div class="mt-4" v-if="/\.(SoftwareUpgradeProposal|MsgSoftwareUpgrade)$/.test(proposal?.content?.['@type'] || '')">
             <div class="flex items-center">
               <div class="w-2 h-2 rounded-full bg-warning mr-3"></div>
               <div class="text-base flex-1 text-main">
                 {{ $t('gov.upgrade_plan') }}:
-                <span v-if="Number(proposal.content?.plan?.height || '0') > 0"> (EST)</span>
+                <span v-if="Number(proposal.content?.plan?.height || '0') > 0">#{{ proposal.content?.plan?.height }}</span>
                 <span v-else>{{ format.toDay(proposal.content?.plan?.time) }}</span>
-              </div>
-              <div class="text-sm">
-                {{ shortTime(proposal.voting_end_time) }}
               </div>
             </div>
             <div class="pl-5 text-sm mt-2">

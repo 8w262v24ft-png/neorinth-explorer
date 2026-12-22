@@ -4,6 +4,7 @@ import { useBaseStore, useBlockchain, useFormatter } from '@/stores';
 import { PageRequest, type TxResponse } from '@/types';
 import PaginationBar from '@/components/PaginationBar.vue';
 import Loading from '@/components/Loading.vue';
+import { txError } from '@/libs/utils';
 import AddressTag from '@/components/AddressTag.vue';
 
 const props = defineProps({
@@ -76,7 +77,7 @@ const rows = computed(() =>
       hash: x.txhash,
       height: x.height,
       time: x.timestamp,
-      ok: Number(x.code) === 0,
+      ok: !txError(x),
       type: format.messages(messages),
       from: m.from_address || m.delegator_address || m.sender || m.voter || m.proposer || attr('message', 'sender') || '',
       to: m.to_address || m.validator_address || m.receiver || attr('ethereum_tx', 'recipient') || '',

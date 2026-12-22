@@ -66,40 +66,6 @@ export function convertFromLocal(lc: LocalChainConfig): ChainConfig {
   return conf;
 }
 
-export function convertFromDirectory(source: DirectoryChainConfig): ChainConfig {
-  const conf = {} as ChainConfig;
-  (conf.assets = source.assets),
-    (conf.bech32Prefix = source.bech32_prefix),
-    (conf.bech32ConsensusPrefix = source.bech32_prefix + 'valcons'),
-    (conf.chainId = source.chain_id),
-    (conf.chainName = source.chain_name),
-    (conf.prettyName = source.pretty_name),
-    (conf.networkType = source.network_type),
-    (conf.versions = {
-      application: source.versions?.application_version || '',
-      cosmosSdk: source.versions?.cosmos_sdk_version || '',
-      tendermint: source.versions?.tendermint_version || '',
-    }),
-    (conf.logo = source.image || '');
-  conf.endpoints = source.best_apis;
-  return conf;
-}
-
-export function getLogo(
-  conf:
-    | {
-        svg?: string;
-        png?: string;
-        jpeg?: string;
-      }
-    | undefined
-) {
-  if (conf) {
-    return conf.svg || conf.png || conf.jpeg;
-  }
-  return undefined;
-}
-
 // Unused function, kept for reference
 // function createChainFromDirectory(source: DirectoryChain): ChainConfig {
 //   const conf = {} as ChainConfig;

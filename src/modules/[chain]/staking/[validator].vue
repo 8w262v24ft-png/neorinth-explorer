@@ -24,7 +24,7 @@ import {
 } from '@/types';
 import PaginationBar from '@/components/PaginationBar.vue';
 import { fromBase64, toBase64 } from '@cosmjs/encoding';
-import { stringToUint8Array, uint8ArrayToString } from '@/libs/utils';
+import { stringToUint8Array, txError, uint8ArrayToString } from '@/libs/utils';
 
 const props = defineProps(['validator', 'chain']);
 
@@ -164,7 +164,7 @@ function loadPowerEvents(p: number, type: EventType) {
   page.setPage(p);
   page.setPageSize(5);
   blockchain.rpc
-    .getTxs("?order_by=2&events={type}.validator='{validator}'", { type: selectedEventType.value, validator }, page)
+    .getTxs("?events={type}.validator='{validator}'", { type: selectedEventType.value, validator }, page)
     .then((res) => {
       events.value = res;
     });
@@ -208,9 +208,16 @@ function mapEvents(events: { type: string; attributes: { key: string; value: str
   return coins.map((coin) => format.formatToken(coin)).join(', ');
 }
 
-function mapDelegators(messages: any[]) {
-  if (!messages) return [];
-  return Array.from(new Set(messages.map((x) => x.delegator_address || x.grantee)));
+function mapDelegators(item: any): string[] {
+  // delegations through the EVM carry the delegator only in the event
+  const named = (item.tx?.body?.messages || []).map((x: any) => x.delegator_address || x.grantee);
+  const events = (item.events || [])
+    .filter((e: any) => e.type === selectedEventType.value)
+    .flatMap((e: any) => e.attributes)
+    .filter((a: any) => a.key === 'delegator')
+    .map((a: any) => a.value);
+  const found = named.filter(Boolean);
+  return Array.from(new Set(found.length ? found : events));
 }
 </script>
 <template>
@@ -561,7 +568,7 @@ function mapDelegators(messages: any[]) {
               <td>
                 <div class="flex items-center">
                   <span class="mr-2">{{ format.messages(item.tx.body.messages) }}</span>
-                  <Icon v-if="item.code === 0" icon="mdi-check" class="text-yes" />
+                  <Icon v-if="!txError(item)" icon="mdi-check" class="text-yes" />
                   <Icon v-else icon="mdi-multiply" class="text-no" />
                 </div>
               </td>
@@ -603,7 +610,7 @@ function mapDelegators(messages: any[]) {
             <tr v-for="(item, i) in events.tx_responses">
               <td class="pr-2 truncate text-primary" style="max-width: 250px">
                 <RouterLink
-                  v-for="d in mapDelegators(item.tx?.body?.messages)"
+                  v-for="d in mapDelegators(item)"
                   :to="`/${props.chain}/account/${d}`"
                 >
                   {{ d }}
@@ -622,7 +629,7 @@ function mapDelegators(messages: any[]) {
                       {{ selectedEventType === EventType.Delegate ? '+' : '-' }} {{ mapEvents(item.events) }}</span
                     >
                   </RouterLink>
-                  <Icon v-if="item.code === 0" icon="mdi-check" class="text-yes" />
+                  <Icon v-if="!txError(item)" icon="mdi-check" class="text-yes" />
                   <Icon v-else icon="mdi-multiply" class="text-no" />
                 </div>
               </td>

@@ -133,6 +133,7 @@ onBeforeRouteUpdate(async (to, from, next) => {
         </div>
       </div>
     </div>
+    <p v-else-if="!current.block" class="bg-base-100 p-4 rounded text-center">{{ $t('ui.block_missing') }}</p>
     <div v-else>
       <div class="bg-base-100 px-4 pt-3 pb-4 rounded mb-4 shadow">
         <h2 class="card-title flex flex-row justify-between">

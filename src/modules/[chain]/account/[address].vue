@@ -7,12 +7,15 @@ import { computed, ref } from '@vue/reactivity';
 import { onMounted } from 'vue';
 import { Icon } from '@iconify/vue';
 
+import { PageRequest } from '@/types';
 import type { AuthAccount, Delegation, TxResponse, DelegatorRewards, UnbondingResponses } from '@/types';
 import type { Coin } from '@cosmjs/amino';
 import Countdown from '@/components/Countdown.vue';
 import { useQRCode } from '@vueuse/integrations/useQRCode';
 import { isOfacSanctionedEvm } from '@/libs/ofac';
+import { txError } from '@/libs/utils';
 import { toEth } from '@/wallet/tx';
+import PaginationBar from '@/components/PaginationBar.vue';
 
 const props = defineProps(['address', 'chain']);
 const addressQrCode = useQRCode(computed(() => String(props.address || '')));
@@ -29,6 +32,10 @@ const balances = ref([] as Coin[]);
 const recentReceived = ref([] as TxResponse[]);
 const unbonding = ref([] as UnbondingResponses[]);
 const unbondingTotal = ref(0);
+const failed = ref(false);
+const PAGE = 20;
+const sentTotal = ref('');
+const receivedTotal = ref('');
 const addressQrModal = ref(false);
 const addressCopied = ref(false);
 const publicKeyCopied = ref(false);
@@ -115,25 +122,27 @@ function loadAccount(address: string) {
   blockchain.rpc.getAuthAccount(address).then((x) => {
     account.value = x.account;
   });
-  blockchain.rpc.getTxsBySender(address).then((x) => {
-    txs.value = x.tx_responses;
-  });
+  loadSent();
+  loadReceived();
   blockchain.rpc.getDistributionDelegatorRewards(address).then((x) => {
     rewards.value = x;
   });
   blockchain.rpc.getStakingDelegations(address).then((x) => {
     delegations.value = x.delegation_responses;
   });
-  blockchain.rpc.getBankBalances(address).then((x) => {
-    balances.value = x.balances;
-  });
+  // Every address has balances, if only empty ones: an error here means the node did not answer
+  failed.value = false;
+  blockchain.rpc
+    .getBankBalances(address)
+    .then((x) => {
+      balances.value = x.balances;
+    })
+    .catch(() => {
+      failed.value = true;
+    });
   blockchain.rpc.getStakingDelegatorUnbonding(address).then((x) => {
     unbonding.value = x.unbonding_responses;
-    x.unbonding_responses?.forEach((y) => {
-      y.entries.forEach((z) => {
-        unbondingTotal.value += Number(z.balance);
-      });
-    });
+    unbondingTotal.value = (x.unbonding_responses || []).flatMap((y) => y.entries).reduce((sum, z) => sum + Number(z.balance), 0);
   });
 
   ofacSanctioned.value = false;
@@ -144,11 +153,27 @@ function loadAccount(address: string) {
       if (props.address === address) ofacSanctioned.value = listed;
     });
   }
+}
 
-  const receivedQuery = `?&pagination.reverse=true&events=coin_received.receiver='${address}'&pagination.limit=5`;
-  blockchain.rpc.getTxs(receivedQuery, {}).then((x) => {
-    recentReceived.value = x.tx_responses;
+function pageRequest(p: number) {
+  const page = new PageRequest();
+  page.setPageSize(PAGE);
+  page.setPage(p);
+  return page;
+}
+function loadSent(p = 1) {
+  blockchain.rpc.getTxsBySender(props.address, pageRequest(p)).then((x) => {
+    txs.value = x.tx_responses;
+    sentTotal.value = x.pagination?.total || '';
   });
+}
+function loadReceived(p = 1) {
+  blockchain.rpc
+    .getTxs("?events=coin_received.receiver='{address}'", { address: props.address }, pageRequest(p))
+    .then((x) => {
+      recentReceived.value = x.tx_responses;
+      receivedTotal.value = x.pagination?.total || '';
+    });
 }
 
 function updateEvent() {
@@ -253,6 +278,8 @@ function mapAmount(events: { type: string; attributes: { key: string; value: str
       <button type="button" class="modal-backdrop" :aria-label="$t('ui.close')" @click="addressQrModal = false"></button>
     </div>
 
+    <p v-if="failed" class="alert alert-error mb-4" role="alert">{{ $t('ui.node_failed') }}</p>
+
     <!-- Assets -->
     <div class="bg-base-100 px-4 pt-3 pb-4 rounded mb-4 shadow">
       <div class="flex flex-wrap justify-between gap-x-2">
@@ -292,13 +319,13 @@ function mapAmount(events: { type: string; attributes: { key: string; value: str
               </div>
               <div class="flex-1">
                 <div class="text-sm font-semibold">
-                  {{ format.formatToken(balanceItem) }}
+                  {{ format.formatToken(balanceItem, true, '0,0.[000000]') }}
                 </div>
                 <div class="text-xs">
                   {{ format.calculatePercent(nativeAmount(balanceItem), totalAmount) }}
                 </div>
               </div>
-              <div class="text-xs truncate relative py-1 px-3 rounded-full w-fit text-primary mr-2">
+              <div v-if="format.tokenValueNumber(balanceItem)" class="text-xs truncate relative py-1 px-3 rounded-full w-fit text-primary mr-2">
                 <span class="inset-x-0 inset-y-0 opacity-10 absolute bg-primary dark:invert text-sm"></span>
                 ${{ format.tokenValue(balanceItem) }}
               </div>
@@ -311,13 +338,13 @@ function mapAmount(events: { type: string; attributes: { key: string; value: str
               </div>
               <div class="flex-1">
                 <div class="text-sm font-semibold">
-                  {{ format.formatToken(delegationItem?.balance) }}
+                  {{ format.formatToken(delegationItem?.balance, true, '0,0.[000000]') }}
                 </div>
                 <div class="text-xs">
                   {{ format.calculatePercent(nativeAmount(delegationItem?.balance), totalAmount) }}
                 </div>
               </div>
-              <div class="text-xs truncate relative py-1 px-3 rounded-full w-fit text-primary mr-2">
+              <div v-if="format.tokenValueNumber(delegationItem?.balance)" class="text-xs truncate relative py-1 px-3 rounded-full w-fit text-primary mr-2">
                 <span class="inset-x-0 inset-y-0 opacity-10 absolute bg-primary dark:invert text-sm"></span>
                 ${{ format.tokenValue(delegationItem?.balance) }}
               </div>
@@ -330,13 +357,13 @@ function mapAmount(events: { type: string; attributes: { key: string; value: str
               </div>
               <div class="flex-1">
                 <div class="text-sm font-semibold">
-                  {{ format.formatToken(rewardItem) }}
+                  {{ format.formatToken(rewardItem, true, '0,0.[000000]') }}
                 </div>
                 <div class="text-xs">
                   {{ format.calculatePercent(nativeAmount(rewardItem), totalAmount) }}
                 </div>
               </div>
-              <div class="text-xs truncate relative py-1 px-3 rounded-full w-fit text-primary mr-2">
+              <div v-if="format.tokenValueNumber(rewardItem)" class="text-xs truncate relative py-1 px-3 rounded-full w-fit text-primary mr-2">
                 <span class="inset-x-0 inset-y-0 opacity-10 absolute bg-primary dark:invert text-sm"></span>${{
                   format.tokenValue(rewardItem)
                 }}
@@ -351,10 +378,7 @@ function mapAmount(events: { type: string; attributes: { key: string; value: str
               <div class="flex-1">
                 <div class="text-sm font-semibold">
                   {{
-                    format.formatToken({
-                      amount: String(unbondingTotal),
-                      denom: stakingStore.params.bond_denom,
-                    })
+format.formatToken({ amount: String(unbondingTotal), denom: stakingStore.params.bond_denom }, true, '0,0.[000000]')
                   }}
                 </div>
                 <div class="text-xs">
@@ -369,7 +393,7 @@ function mapAmount(events: { type: string; attributes: { key: string; value: str
                   }}
                 </div>
               </div>
-              <div class="text-xs truncate relative py-1 px-3 rounded-full w-fit text-primary mr-2">
+              <div v-if="format.tokenValueNumber({ amount: String(unbondingTotal), denom: stakingStore.params.bond_denom })" class="text-xs truncate relative py-1 px-3 rounded-full w-fit text-primary mr-2">
                 <span class="inset-x-0 inset-y-0 opacity-10 absolute bg-primary dark:invert"></span>
                 ${{
                   format.tokenValue({
@@ -381,9 +405,10 @@ function mapAmount(events: { type: string; attributes: { key: string; value: str
             </div>
           </div>
           <div
+            v-if="totalValue && totalValue !== '0.00'"
             class="mt-4 text-lg font-semibold mr-5 pl-5 border-t pt-4 text-right"
           >
-            {{ $t('account.total_value') }}: ${{ totalValue || 0 }}
+            {{ $t('account.total_value') }}: ${{ totalValue }}
           </div>
         </div>
       </div>
@@ -587,7 +612,7 @@ function mapAmount(events: { type: string; attributes: { key: string; value: str
                 <div class="mr-2">
                   {{ format.messages(v.tx.body.messages) }}
                 </div>
-                <Icon v-if="v.code === 0" icon="mdi-check" class="text-success text-lg" />
+                <Icon v-if="!txError(v)" icon="mdi-check" class="text-success text-lg" />
                 <Icon v-else icon="mdi-multiply" class="text-error text-lg" />
               </td>
               <td class="py-3">
@@ -597,6 +622,7 @@ function mapAmount(events: { type: string; attributes: { key: string; value: str
             </tr>
           </tbody>
         </table>
+        <PaginationBar v-if="Number(sentTotal) > PAGE" :total="sentTotal" :limit="PAGE" :callback="loadSent" />
       </div>
     </div>
 
@@ -650,7 +676,7 @@ function mapAmount(events: { type: string; attributes: { key: string; value: str
                 <div class="mr-2">
                   {{ mapAmount(v.events)?.join(', ') }}
                 </div>
-                <Icon v-if="v.code === 0" icon="mdi-check" class="text-success text-lg" />
+                <Icon v-if="!txError(v)" icon="mdi-check" class="text-success text-lg" />
                 <Icon v-else icon="mdi-multiply" class="text-error text-lg" />
               </td>
               <td class="py-3">
@@ -660,6 +686,7 @@ function mapAmount(events: { type: string; attributes: { key: string; value: str
             </tr>
           </tbody>
         </table>
+        <PaginationBar v-if="Number(receivedTotal) > PAGE" :total="receivedTotal" :limit="PAGE" :callback="loadReceived" />
       </div>
     </div>
 

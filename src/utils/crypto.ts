@@ -17,11 +17,6 @@ function xorTransform(data: string, key: string): string {
   return result;
 }
 
-export function encryptWallet(data: string): string {
-  const key = getSessionKey();
-  return btoa(xorTransform(data, key));
-}
-
 export function decryptWallet(encoded: string): string {
   const key = getSessionKey();
   try {

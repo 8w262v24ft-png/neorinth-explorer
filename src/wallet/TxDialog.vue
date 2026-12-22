@@ -3,7 +3,7 @@ import { computed, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { get } from '@/libs/http';
 import { useBlockchain, useTxDialog, useWalletStore } from '@/stores';
-import { broadcast, fromBase, getAccount, readAddress, simulate, toBase, type Coin, type Msg, type Tx } from './tx';
+import { broadcast, fromBase, gasPrice, getAccount, readAddress, simulate, toBase, type Coin, type Msg, type Tx } from './tx';
 import { CHAIN_ID, errorText, sign } from './wallets';
 
 const { t } = useI18n();
@@ -60,8 +60,8 @@ let run = 0;
 watch(
   () => store.opened,
   async (open) => {
+    const now = ++run; // closing also ends what is still running
     if (!open) return;
-    const now = ++run;
     Object.assign(form, { recipient: '', amount: '', denom: native.value, option: 0, memo: '', fee: '', gas: '' });
     form.validator = type.value === 'delegate' ? target.value : '';
     advanced.value = false;
@@ -192,15 +192,18 @@ async function send() {
     };
     // Values entered by hand win. Otherwise the chain estimates the gas and the fee follows from it.
     const gas = Number(form.gas) || Math.ceil((await simulate(endpoint, tx)) * 1.5);
-    const needed = BigInt(gas) * BigInt(chain.value?.keplrPriceStep?.low || 5_000_000_000);
+    const needed = BigInt(gas) * (await gasPrice(endpoint, BigInt(chain.value?.keplrPriceStep?.low || 5_000_000_000)));
     const fee = form.fee ? toBase(form.fee, 18) : (needed > MIN_FEE ? needed : MIN_FEE).toString();
     if (!fee) throw new Error(t('dialog.bad_fee'));
     tx.fee = { gas: String(gas), amount: [{ denom: native.value, amount: fee }] };
-    const bytes = await sign(wallet.connectedWallet.wallet, tx);
-    const id = await broadcast(endpoint, bytes);
     if (now !== run) return;
-    hash.value = id;
-    state.value = 'waiting';
+    const bytes = await sign(wallet.connectedWallet.wallet, tx);
+    if (now !== run) return;
+    const id = await broadcast(endpoint, bytes);
+    if (now === run) {
+      hash.value = id;
+      state.value = 'waiting';
+    }
     await confirm(endpoint, id, now);
   } catch (e) {
     if (now !== run) return;

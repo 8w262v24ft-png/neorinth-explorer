@@ -17,6 +17,7 @@ const abciLoading = ref(true);
 onMounted(() => {
   store.handleBaseBlockLatest().finally(() => (chainLoading.value = false));
   store.handleStakingParams().finally(() => (stakingLoading.value = false));
+  store.handleMintParam().catch(() => undefined);
   store.handleGovernanceParams().finally(() => (govLoading.value = false));
   store.handleDistributionParams().finally(() => (distributionLoading.value = false));
   store.handleSlashingParams().finally(() => (slashingLoading.value = false));

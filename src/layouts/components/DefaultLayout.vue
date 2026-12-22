@@ -213,7 +213,8 @@ const behind = computed(() => {
         </div>
           <RouterView v-slot="{ Component }">
             <Transition mode="out-in">
-              <Component :is="Component" />
+              <!-- another address or validator is another page, not the old one with new labels -->
+              <Component :is="Component" :key="Object.values($route.params).join('/')" />
             </Transition>
           </RouterView>
         </main>

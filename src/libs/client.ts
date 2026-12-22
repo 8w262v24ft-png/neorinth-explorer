@@ -293,13 +293,12 @@ export class CosmosRestClient extends BaseRestClient<RequestRegistry> {
   async getTxsBySender(sender: string, page?: PageRequest) {
     if (!page) page = new PageRequest();
 
+    if (semver.gte(this.version.replaceAll('v', ''), '0.50.0'))
+      return this.getTxs("?query=message.sender='{sender}'", { sender }, page);
     const encodedSender = encodeURIComponent(sender);
-    let query = `?events=message.sender='${encodedSender}'&pagination.limit=${page.limit}&pagination.offset=${
+    const query = `?events=message.sender='${encodedSender}'&pagination.limit=${page.limit}&pagination.offset=${
       page.offset || 0
     }`;
-    if (semver.gte(this.version.replaceAll('v', ''), '0.50.0')) {
-      query = `?query=message.sender='${encodedSender}'&order_by=ORDER_BY_DESC&pagination.limit=${page.limit}&pagination.offset=${page.offset || 0}`;
-    }
     return this.request(this.registry.tx_txs, {}, query);
   }
   // query ibc sending msgs
@@ -310,7 +309,13 @@ export class CosmosRestClient extends BaseRestClient<RequestRegistry> {
     if (!page) page = new PageRequest();
     if (semver.gte(this.version.replaceAll('v', ''), '0.50.0')) {
       let query_edit = query.replaceAll('events=', 'query=');
-      return this.request(this.registry.tx_txs, params, `${query_edit}&order_by=ORDER_BY_DESC&${page.toQueryString()}`);
+      // these nodes ignore pagination.*, they read page and limit and answer with "total"
+      if (!/[?&]limit=/.test(query_edit))
+        query_edit += `&page=${Math.floor((page.offset || 0) / page.limit) + 1}&limit=${page.limit}`;
+      const res = await this.request(this.registry.tx_txs, params, `${query_edit}&order_by=ORDER_BY_DESC`);
+      const total = (res as any)?.total;
+      if (total && !res.pagination) res.pagination = { total: String(total) } as typeof res.pagination;
+      return res;
     } else {
       return this.request(this.registry.tx_txs, params, `${query}&${page.toQueryString()}`);
     }

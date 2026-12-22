@@ -305,7 +305,8 @@ export const useFormatter = defineStore('formatter', {
         if (amount < 1) {
           fmt = '0.[000000]';
         }
-        return `${numeral(amount).format(fmt)} ${withDenom ? denom.substring(0, 10) : ''}`;
+        // cut off, not rounded: 1.96 must not look like 2
+        return `${numeral(amount).format(fmt, Math.floor)} ${withDenom ? denom.substring(0, 10) : ''}`;
       }
       return '-';
     },

@@ -1,5 +1,5 @@
 // Builds, signs and sends transactions. Works without DOM or stores, so it can be tested on its own.
-import { keccak256 } from '@cosmjs/crypto';
+import { keccak256, sha256 } from '@cosmjs/crypto';
 import { fromBase64, fromBech32, fromHex, toAscii, toBase64, toBech32, toHex } from '@cosmjs/encoding';
 import { Registry, makeAuthInfoBytes, makeSignDoc, type GeneratedType } from '@cosmjs/proto-signing';
 import { MsgSend } from 'cosmjs-types/cosmos/bank/v1beta1/tx';
@@ -213,11 +213,21 @@ export async function signWithMetamask(tx: Tx, evmChainId: number, pubkey: Uint8
 
 // ---- Chain ----
 
+class ChainError extends Error {
+  refused: boolean;
+  constructor(message: string, refused: boolean) {
+    super(message);
+    this.refused = refused;
+  }
+}
+export const hashTx = (bytes: Uint8Array) => toHex(sha256(bytes)).toUpperCase();
+
 async function post(url: string, data: any) {
   const res = await fetch(url, { method: 'POST', body: JSON.stringify(data) });
   const json = await res.json();
-  if (json.code) throw new Error(json.message);
-  if (json.tx_response?.code) throw new Error(json.tx_response.raw_log);
+  // 4 and 14: a proxy or timeout answered, not the transaction check. 19: the node already has this transaction.
+  if (json.code) throw new ChainError(json.message, ![4, 14].includes(json.code));
+  if (json.tx_response?.code) throw new ChainError(json.tx_response.raw_log, json.tx_response.code !== 19);
   return json;
 }
 
@@ -232,12 +242,25 @@ export async function simulate(endpoint: string, tx: Tx): Promise<number> {
   return Number(res.gas_info.gas_used);
 }
 
+/** Throws only if the chain refused the transaction. If the answer got lost it may be on its way: look for the hash, never send again. */
 export async function broadcast(endpoint: string, bytes: Uint8Array): Promise<string> {
-  const res = await post(`${endpoint}/cosmos/tx/v1beta1/txs`, {
-    tx_bytes: toBase64(bytes),
-    mode: 'BROADCAST_MODE_SYNC',
-  });
-  return res.tx_response.txhash;
+  try {
+    await post(`${endpoint}/cosmos/tx/v1beta1/txs`, { tx_bytes: toBase64(bytes), mode: 'BROADCAST_MODE_SYNC' });
+  } catch (e) {
+    if (e instanceof ChainError && e.refused) throw e;
+  }
+  return hashTx(bytes);
+}
+
+/** Price per gas: what the chain asks now plus a reserve, as the base fee can rise until the next block. */
+export async function gasPrice(endpoint: string, low: bigint): Promise<bigint> {
+  try {
+    const { base_fee } = await (await fetch(`${endpoint}/cosmos/evm/feemarket/v1/base_fee`)).json();
+    const base = BigInt(String(base_fee).split('.')[0]!);
+    return ((base > low ? base : low) * 5n) / 4n;
+  } catch {
+    return low;
+  }
 }
 
 // Vesting accounts wrap the base account, so look for the field at any depth.

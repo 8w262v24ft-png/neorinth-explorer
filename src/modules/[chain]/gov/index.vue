@@ -17,11 +17,14 @@ onMounted(() => {
     }
     store.fetchProposals('3');
     store.fetchProposals('4');
+    store.fetchProposals('1');
+    store.fetchProposals('5');
   });
 });
 
-const changeTab = (val: '2' | '3' | '4') => {
+const changeTab = (val: string) => {
   tab.value = val;
+  pageRequest.value = new PageRequest();
 };
 
 function page(p: number) {
@@ -41,9 +44,15 @@ function page(p: number) {
       <a class="tab text-gray-400 uppercase" :class="{ 'tab-active': tab === '4' }" @click="changeTab('4')">{{
         $t('gov.rejected')
       }}</a>
+      <a class="tab text-gray-400 uppercase" :class="{ 'tab-active': tab === '1' }" @click="changeTab('1')">{{
+        $t('gov.proposal_statuses.PROPOSAL_STATUS_DEPOSIT_PERIOD')
+      }}</a>
+      <a class="tab text-gray-400 uppercase" :class="{ 'tab-active': tab === '5' }" @click="changeTab('5')">{{
+        $t('gov.proposal_statuses.PROPOSAL_STATUS_FAILED')
+      }}</a>
     </div>
     <ProposalListItem :proposals="store?.proposals[tab]" />
-    <PaginationBar :total="store?.proposals[tab]?.pagination?.total" :limit="pageRequest.limit" :callback="page" />
+    <PaginationBar :key="tab" :total="store?.proposals[tab]?.pagination?.total" :limit="pageRequest.limit" :callback="page" />
   </div>
 </template>
 <route>

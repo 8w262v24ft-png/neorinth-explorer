@@ -5,6 +5,7 @@ import { computed, ref, watch } from 'vue';
 import type { Tx, TxResponse } from '@/types';
 
 import { useRows } from '@/components/dynamic/useRows';
+import { txError } from '@/libs/utils';
 import JsonTree from '@/components/JsonTree.vue';
 import { useRouter } from 'vue-router';
 
@@ -93,16 +94,16 @@ const { rows, left, more } = useRows(() => messages.value);
               <td>
                 <span
                   class="text-xs truncate relative py-2 px-4 w-fit mr-2 rounded"
-                  :class="`text-${tx.tx_response.code === 0 ? 'success' : 'error'}`"
+                  :class="`text-${!txError(tx.tx_response) ? 'success' : 'error'}`"
                 >
                   <span
                     class="inset-x-0 inset-y-0 opacity-10 absolute"
-                    :class="`bg-${tx.tx_response.code === 0 ? 'success' : 'error'}`"
+                    :class="`bg-${!txError(tx.tx_response) ? 'success' : 'error'}`"
                   ></span>
-                  {{ tx.tx_response.code === 0 ? $t('home.success') : $t('home.failed') }}
+                  {{ !txError(tx.tx_response) ? $t('home.success') : $t('home.failed') }}
                 </span>
                 <span>
-                  {{ tx.tx_response.code === 0 ? '' : tx?.tx_response?.raw_log }}
+                  {{ txError(tx.tx_response) }}
                 </span>
               </td>
             </tr>
