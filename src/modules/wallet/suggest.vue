@@ -7,7 +7,8 @@ import type { ChainConfig } from '@/types/chaindata';
 import { CosmosRestClient } from '@/libs/client';
 
 // Angaben für MetaMask. Ohne Block-Explorer: MetaMask verlinkt dort auf /tx/0x…, diese Adressen gibt es hier nicht.
-const EVM = { name: 'Neorinth', rpc: 'https://evm.neorinth.io', chainId: 120890, symbol: 'NEORINTH', decimals: 18 };
+// Kürzel: MetaMask lehnt mehr als 6 Zeichen ab, darum nicht NEORINTH. Dasselbe steht in neorinthNetz() im Widget.
+const EVM = { name: 'Neorinth', rpc: 'https://evm.neorinth.io', chainId: 120890, symbol: 'NEORIN', decimals: 18 };
 
 const { t } = useI18n();
 const metamask = ref({ ok: false, text: '' });
@@ -106,6 +107,14 @@ async function addToMetamask() {
   metamask.value = { ok: false, text: '' };
   const chainId = `0x${EVM.chainId.toString(16)}`;
   try {
+    // Schon eingerichtet? Dann nur umschalten.
+    try {
+      await ethereum.request({ method: 'wallet_switchEthereumChain', params: [{ chainId }] });
+      metamask.value = { ok: true, text: t('wallet_setup.done_metamask') };
+      return;
+    } catch (e: any) {
+      if (e?.code === 4001) throw e;
+    }
     await ethereum.request({
       method: 'wallet_addEthereumChain',
       params: [
@@ -113,7 +122,7 @@ async function addToMetamask() {
           chainId,
           chainName: EVM.name,
           rpcUrls: [EVM.rpc],
-          nativeCurrency: { name: EVM.symbol, symbol: EVM.symbol, decimals: EVM.decimals },
+          nativeCurrency: { name: EVM.name, symbol: EVM.symbol, decimals: EVM.decimals },
         },
       ],
     });

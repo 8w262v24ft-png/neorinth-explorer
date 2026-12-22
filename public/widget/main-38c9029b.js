@@ -16,7 +16,7 @@ async function neorinthNetz(id) {
   } catch (e) {
     if (e.code === 4001) throw e;
     await ask("wallet_addEthereumChain", [{ chainId, chainName: "Neorinth", rpcUrls: ["https://evm.neorinth.io"],
-      nativeCurrency: { name: "NEORINTH", symbol: "NEORINTH", decimals: 18 } }]);
+      nativeCurrency: { name: "Neorinth", symbol: "NEORIN", decimals: 18 } }]);
     if (!await active()) await ask("wallet_switchEthereumChain", [{ chainId }]);
   }
   if (!await active()) throw new Error("Bitte in MetaMask das Netzwerk Neorinth auswählen.");
