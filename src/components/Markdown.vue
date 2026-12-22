@@ -11,6 +11,9 @@ const html = computed(() => renderMarkdown(props.text || ''));
 
 <style lang="scss">
 .markdown {
+  // nothing in here can be drawn outside of this box
+  position: relative;
+  contain: paint;
   .h1,
   h1 {
     font-size: 2rem;

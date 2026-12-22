@@ -5,8 +5,10 @@ import { marked } from 'marked';
 export function sanitizeHtml(html: string): string {
   return DOMPurify.sanitize(html, {
     USE_PROFILES: { html: true },
-    FORBID_TAGS: ['style', 'form', 'input', 'button', 'textarea', 'select', 'iframe', 'dialog'],
-    FORBID_ATTR: ['style', 'id', 'name'],
+    ALLOW_DATA_ATTR: false,
+    FORBID_TAGS: ['label', 'details', 'summary', 'style', 'form', 'input', 'button', 'textarea', 'select', 'iframe', 'dialog'],
+    // class: otherwise a text could use the design of this page, e.g. for a fake wallet window
+    FORBID_ATTR: ['style', 'id', 'name', 'class', 'for', 'popover', 'popovertarget', 'tabindex', 'accesskey', 'align', 'width', 'height', 'background', 'bgcolor'],
   });
 }
 

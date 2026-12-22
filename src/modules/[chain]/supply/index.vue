@@ -1,18 +1,17 @@
 <script lang="ts" setup>
-import { ref } from '@vue/reactivity';
+import { ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useBlockchain, useFormatter } from '@/stores';
 import {
   PageRequest,
   type Pagination,
-  type Coin,
-  type DenomMetadata,
 } from '@/types';
 import { onMounted } from 'vue';
-import type { Asset } from '@/types/chaindata';
 import PaginationBar from '@/components/PaginationBar.vue';
 import Loading from '@/components/Loading.vue';
 const props = defineProps(['chain']);
 
+const { t } = useI18n();
 const format = useFormatter();
 const chainStore = useBlockchain();
 
@@ -22,59 +21,28 @@ const loading = ref(true);
 const pageRequest = ref(new PageRequest());
 const pageResponse = ref({} as Pagination);
 
-interface SupplyAsset extends Asset {
-  logo: string | undefined;
-}
-
 onMounted(() => {
   pageload(1);
 });
-
-function findGlobalAssetConfig(denom: string) {
-  const assets = chainStore.current?.assets;
-  if (assets) {
-    const conf = assets.find((a) => a.base === denom);
-    if (conf) {
-      return conf;
-    }
-  }
-  return undefined;
-}
-
-async function mergeDenomMetadata(denom: string, denomsMetadatas: DenomMetadata[]): Promise<SupplyAsset> {
-  const denomMetadata = denomsMetadatas.find((d) => d.base.endsWith(denom));
-  let asset = findGlobalAssetConfig(denom) as SupplyAsset;
-  if (asset && denomMetadata) {
-    asset = { ...denomMetadata, ...asset };
-    asset.display = denomMetadata.display;
-    asset.logo = asset.logo_URIs?.svg || asset.logo_URIs?.png || undefined;
-  } else if (denomMetadata) {
-    return denomMetadata as SupplyAsset;
-  }
-  return asset;
-}
 
 function pageload(p: number) {
   pageRequest.value.setPage(p);
   loading.value = true;
   chainStore.rpc
-    .getBankDenomMetadata()
-    .then(async (denomsMetaResponse) => {
-      const bankSupplyResponse = await chainStore.rpc.getBankSupply(pageRequest.value);
-      list.value = await Promise.all(
-        bankSupplyResponse.supply.map(async (coin: Coin) => {
-          const asset = await mergeDenomMetadata(coin.denom, denomsMetaResponse.metadatas);
-          const denom = asset?.symbol || coin.denom;
-          return {
-            denom: denom.split('/')[denom.split('/').length - 1].toUpperCase(),
-            amount: format.formatTokenAmount(coin),
-            base: asset.base || coin.denom,
-            info: asset.display || coin.denom,
-            logo: asset?.logo_URIs?.svg || asset?.logo_URIs?.png || '/neorinth.svg',
-          };
-        })
-      );
-      pageResponse.value = bankSupplyResponse.pagination;
+    .getBankSupply(pageRequest.value)
+    .then((res) => {
+      // Anyone can create a token called NEORINTH. Name and logo are only shown for the tokens configured here.
+      list.value = res.supply.map((coin) => {
+        const asset = chainStore.current?.assets?.find((a) => a.base === coin.denom);
+        return {
+          denom: asset?.symbol || coin.denom,
+          amount: asset ? format.formatTokenAmount(coin) : coin.amount,
+          base: coin.denom,
+          info: asset ? asset.name || asset.symbol : t('supply.foreign'),
+          logo: asset?.logo_URIs?.svg || asset?.logo_URIs?.png,
+        };
+      });
+      pageResponse.value = res.pagination;
     })
     .finally(() => (loading.value = false));
 }

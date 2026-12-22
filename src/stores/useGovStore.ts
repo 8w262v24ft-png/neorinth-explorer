@@ -36,14 +36,6 @@ export const useGovStore = defineStore('govStore', {
       this.loading[status] = LoadingStatus.Loading;
       const proposals = reactive(await this.blockchain.rpc?.getGovProposals(status, pagination));
 
-      //filter spam proposals
-      if (proposals?.proposals) {
-        proposals.proposals = proposals.proposals.filter((item) => {
-          const title = item.title || '';
-          return title.toLowerCase().indexOf('airdrop') === -1;
-        });
-      }
-
       if (status === '2') {
         proposals?.proposals?.forEach((item) => {
           this.fetchTally(item.proposal_id).then((res) => {

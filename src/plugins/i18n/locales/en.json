@@ -1,4 +1,7 @@
 {
+  "supply": {
+    "foreign": "Foreign token, not verified"
+  },
   "portfolio": {
     "title": "Portfolio",
     "available": "Available",
@@ -145,6 +148,7 @@
     "tips_description_1": "This feature is available when deploying contracts via WELLDONE Code. For more information, please check the document at the link below."
   },
   "gov": {
+    "more_messages": "Attention: this proposal does {n} things at once. Read all of them before you vote.",
     "voting": "Voting",
     "passed": "Passed",
     "rejected": "Rejected",

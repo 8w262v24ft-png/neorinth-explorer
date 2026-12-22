@@ -42,6 +42,7 @@ const available = computed(() =>
 const sourceName = computed(
   () => validators.value.find((v) => v.operator_address === target.value)?.description.moniker || target.value
 );
+const short = (address: string) => `${address.slice(0, 16)}…${address.slice(-6)}`;
 const choices = computed(() =>
   validators.value.filter((v) => type.value !== 'redelegate' || v.operator_address !== target.value)
 );
@@ -245,19 +246,27 @@ async function confirm(endpoint: string, id: string, now: number) {
 
         <template v-if="type === 'redelegate' || type === 'unbond'">
           <div class="text-sm text-secondary mb-1">{{ $t('dialog.from_validator') }}</div>
-          <div class="break-all text-sm mb-2">{{ sourceName }}</div>
+          <div class="break-all text-sm mb-2">
+            {{ sourceName }}
+            <div class="text-xs text-secondary">{{ target }}</div>
+          </div>
         </template>
         <label v-if="type === 'delegate' || type === 'redelegate'" class="form-control">
           <span class="label label-text">{{ $t(type === 'delegate' ? 'dialog.validator' : 'dialog.to_validator') }}</span>
           <select v-model="form.validator" name="validator" class="select select-bordered">
             <option value="">{{ $t('dialog.choose') }}</option>
             <option v-for="v in choices" :key="v.operator_address" :value="v.operator_address">
-              {{ v.description.moniker }} ({{ +(Number(v.commission.commission_rates.rate) * 100).toFixed(2) }}%){{
+              {{ v.description.moniker }} – {{ short(v.operator_address) }} ({{ +(Number(v.commission.commission_rates.rate) * 100).toFixed(2) }}%){{
                 v.status === 'BOND_STATUS_BONDED' ? '' : ` – ${$t('dialog.inactive')}`
               }}
             </option>
           </select>
+          <span v-if="form.validator" class="break-all text-xs text-secondary mt-1">{{ form.validator }}</span>
         </label>
+
+        <p v-if="type === 'vote' || type === 'deposit'" class="mb-2 break-words font-semibold" data-test="proposal">
+          #{{ proposal }} {{ store.params.title }}
+        </p>
 
         <label v-if="needsAmount" class="form-control">
           <span class="label label-text">

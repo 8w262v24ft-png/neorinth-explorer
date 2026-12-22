@@ -1,4 +1,7 @@
 {
+  "supply": {
+    "foreign": "Fremder Token, nicht geprüft"
+  },
   "portfolio": {
     "title": "Portfolio",
     "available": "Verfügbar",
@@ -143,6 +146,7 @@
     "tips_description_1": "Diese Funktion ist verfügbar, wenn Verträge über WELLDONE Code bereitgestellt werden. Weitere Informationen finden Sie im Dokument unter dem unten stehenden Link."
   },
   "gov": {
+    "more_messages": "Achtung: Dieser Vorschlag macht {n} Dinge auf einmal. Lies alle, bevor du abstimmst.",
     "voting": "Abstimmung",
     "passed": "Bestanden",
     "rejected": "Abgelehnt",

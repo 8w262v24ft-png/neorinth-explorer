@@ -7,10 +7,10 @@ import { useStakingStore } from './useStakingStore';
 import router from '@/router';
 import { decryptWallet } from '@/utils/crypto';
 
+// Only in the chosen storage: with "session" nothing may stay on the computer after closing the browser
 function persistConnectedWallet(key: string, value: WalletConnected, storage: Storage) {
-  const plaintext = JSON.stringify(value);
-  storage.setItem(key, plaintext);
-  localStorage.setItem(key, plaintext);
+  storage.setItem(key, JSON.stringify(value));
+  if (storage !== localStorage) localStorage.removeItem(key);
 }
 
 export const useWalletStore = defineStore('walletStore', {

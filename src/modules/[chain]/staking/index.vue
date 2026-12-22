@@ -123,28 +123,9 @@ const calculateRank = function (position: number) {
   }
 };
 
-function isFeatured(endpoints: string[], who?: { website?: string; moniker: string }) {
-  if (!endpoints || !who) return false;
-  return (
-    endpoints.findIndex(
-      (x) =>
-        (who.website && who.website?.substring(0, who.website?.lastIndexOf('.')).endsWith(x)) ||
-        who?.moniker?.toLowerCase().search(x.toLowerCase()) > -1
-    ) > -1
-  );
-}
-
 const list = computed(() => {
   if (tab.value === 'active') {
     return staking.validators.map((x, i) => ({ v: x, rank: calculateRank(i), logo: '' }));
-  } else if (tab.value === 'featured') {
-    const endpoint = chainStore.current?.endpoints?.rest?.map((x) => x.provider);
-    if (endpoint) {
-      return staking.validators
-        .filter((x) => isFeatured(endpoint.filter(Boolean) as string[], x.description))
-        .map((x, i) => ({ v: x, rank: 'primary', logo: '' }));
-    }
-    return [];
   }
   return unbondList.value.map((x, i) => ({ v: x, rank: 'primary', logo: '' }));
 });
@@ -218,9 +199,6 @@ base.$subscribe((_, s) => {
     <div>
       <div class="flex items-center justify-between py-1">
         <div class="tabs tabs-boxed bg-transparent">
-          <a class="tab text-gray-400" :class="{ 'tab-active': tab === 'featured' }" @click="tab = 'featured'">{{
-            $t('staking.popular')
-          }}</a>
           <a class="tab text-gray-400" :class="{ 'tab-active': tab === 'active' }" @click="tab = 'active'">{{
             $t('staking.active')
           }}</a>

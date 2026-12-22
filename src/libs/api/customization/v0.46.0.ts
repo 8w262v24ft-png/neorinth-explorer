@@ -18,6 +18,8 @@ export const name = 'v0.46.7';
 function proposalAdapter(p: any): GovProposal {
   if (p) {
     if (p.messages && p.messages.length >= 1) p.content = p.messages[0].content || p.messages[0];
+    // a proposal can do several things at once: keep them all, so that the page can show them
+    p.more = (p.messages || []).slice(1).map((m: any) => m.content || m);
     p.proposal_id = p.id;
     p.final_tally_result = {
       yes: p.final_tally_result?.yes_count,

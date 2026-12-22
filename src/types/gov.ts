@@ -25,6 +25,8 @@ export interface GovProposal {
   summary?: string;
   proposal_id: string;
   metadata?: string;
+  /** further messages after the one in content */
+  more?: Record<string, any>[];
   content: {
     '@type': string;
     title?: string;

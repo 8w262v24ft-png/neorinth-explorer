@@ -238,7 +238,7 @@ function color(v: string) {
             <tr>
               <td class="w-52">{{ $t('ibc.upgrade_path') }}:</td>
               <td class="text-right">
-                {{ clientState.client_state?.upgrade_path.join(', ') }}
+                {{ clientState.client_state?.upgrade_path?.join(', ') }}
               </td>
             </tr>
           </tbody>
@@ -313,7 +313,7 @@ function color(v: string) {
               <td>
                 {{ v.counterparty?.port_id }}/{{ v.counterparty?.channel_id }}
               </td>
-              <td>{{ v.connection_hops.join(', ') }}</td>
+              <td>{{ v.connection_hops?.join(', ') }}</td>
               <td>{{ v.version }}</td>
               <td>{{ v.ordering }}</td>
             </tr>

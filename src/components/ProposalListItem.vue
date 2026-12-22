@@ -72,7 +72,7 @@ function metaItem(metadata: string | undefined): { title: string; summary: strin
                 v-if="item.content"
                 class="bg-base-200 text-base-content/80 inline-block rounded-full px-2 py-[1px] text-xs mb-1"
               >
-                {{ showType(item.content['@type']) }}
+                {{ showType(item.content['@type']) }}<b v-if="item.more?.length"> +{{ item.more.length }}</b>
               </div>
             </div>
           </td>
@@ -119,7 +119,7 @@ function metaItem(metadata: string | undefined): { title: string; summary: strin
                 class="btn btn-xs btn-primary rounded-sm"
                 @click="
                   dialog.open('vote', {
-                    proposal_id: item?.proposal_id,
+                    proposal_id: item?.proposal_id, title: item?.title || item?.content?.title,
                   })
                 "
               >
@@ -156,7 +156,7 @@ function metaItem(metadata: string | undefined): { title: string; summary: strin
               v-if="item.content"
               class="bg-base-200 text-base-content/80 inline-block rounded-full px-2 py-[1px] text-xs mb-1"
             >
-              {{ showType(item.content['@type']) }}
+              {{ showType(item.content['@type']) }}<b v-if="item.more?.length"> +{{ item.more.length }}</b>
             </div>
           </div>
 
@@ -199,7 +199,7 @@ function metaItem(metadata: string | undefined): { title: string; summary: strin
               class="btn btn-xs btn-primary rounded-sm"
               @click="
                 dialog.open('vote', {
-                  proposal_id: item?.proposal_id,
+                  proposal_id: item?.proposal_id, title: item?.title || item?.content?.title,
                 })
               "
             >

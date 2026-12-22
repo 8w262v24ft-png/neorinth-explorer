@@ -17,6 +17,7 @@ const dialog = useTxDialog();
 const stakingStore = useStakingStore();
 const chainStore = useBlockchain();
 
+// Below only the number from the answer is used: the chain reads 010 in a link as 8, JavaScript as 10
 store.fetchProposal(props.proposal_id).then((res) => {
   let proposalDetail = reactive(res.proposal);
   // when status under the voting, final_tally_result are no data, should request fetchTally
@@ -220,7 +221,7 @@ function metaItem(metadata: string | undefined): { title: string; summary: strin
         class="card-title flex flex-col md:!justify-between md:!flex-row mb-2"
       >
         <p class="truncate w-full">
-          {{ proposal_id }}. {{ proposal.title }}
+          {{ proposal.proposal_id }}. {{ proposal.title }}
         </p>
         <div
           class="badge badge-ghost"
@@ -232,6 +233,13 @@ function metaItem(metadata: string | undefined): { title: string; summary: strin
       <div class="">
         <ObjectElement :value="proposal.content" />
       </div>
+      <template v-if="proposal.more?.length">
+        <p class="alert alert-warning my-3" role="alert">{{ $t('gov.more_messages', { n: proposal.more.length + 1 }) }}</p>
+        <div v-for="(m, i) in proposal.more" :key="i" class="mb-3">
+          <h3 class="font-semibold mb-1">{{ i + 2 }}. {{ String(m['@type'] || '').split('.').pop() }}</h3>
+          <ObjectElement :value="m" />
+        </div>
+      </template>
       <div v-if="proposal.summary">
         <Markdown :text="format.multiLine(proposal.summary)" />
       </div>
@@ -261,12 +269,12 @@ function metaItem(metadata: string | undefined): { title: string; summary: strin
         <div class="mt-6 grid grid-cols-2">
           <label
             class="btn btn-primary float-right btn-sm mx-1"
-            @click="dialog.open('vote', { proposal_id })"
+            @click="dialog.open('vote', { proposal_id: proposal.proposal_id, title: proposal.title })"
             >{{ $t('gov.btn_vote') }}</label
           >
           <label
             class="btn btn-primary float-right btn-sm mx-1"
-            @click="dialog.open('deposit', { proposal_id })"
+            @click="dialog.open('deposit', { proposal_id: proposal.proposal_id, title: proposal.title })"
             >{{ $t('gov.btn_deposit') }}</label
           >
         </div>

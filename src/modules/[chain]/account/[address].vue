@@ -10,7 +10,6 @@ import { Icon } from '@iconify/vue';
 import type { AuthAccount, Delegation, TxResponse, DelegatorRewards, UnbondingResponses } from '@/types';
 import type { Coin } from '@cosmjs/amino';
 import Countdown from '@/components/Countdown.vue';
-import { fromBase64 } from '@cosmjs/encoding';
 import { useQRCode } from '@vueuse/integrations/useQRCode';
 import { isOfacSanctionedEvm } from '@/libs/ofac';
 
@@ -161,12 +160,15 @@ async function copyTxHash(hash: string) {
   }, 1200);
 }
 
+// What this address received. The first event is usually the fee, which goes to somebody else.
 function mapAmount(events: { type: string; attributes: { key: string; value: string }[] }[]) {
-  if (!events) return [];
-  return events
-    .find((x) => x.type === 'coin_received')
-    ?.attributes.filter((x) => x.key === 'YW1vdW50' || x.key === `amount`)
-    .map((x) => (x.key === 'amount' ? x.value : String.fromCharCode(...fromBase64(x.value))));
+  const value = (e: { attributes: { key: string; value: string }[] }, key: string) =>
+    e.attributes.find((a) => a.key === key)?.value;
+  return (events || [])
+    .filter((e) => e.type === 'coin_received' && value(e, 'receiver') === props.address)
+    .map((e) => value(e, 'amount'))
+    .filter(Boolean)
+    .map((x) => format.formatTokens(x!.split(',').map((c) => ({ amount: c.match(/^\d+/)?.[0] || '0', denom: c.replace(/^\d+/, '') })), true, '0,0.[0000]'));
 }
 </script>
 <template>
