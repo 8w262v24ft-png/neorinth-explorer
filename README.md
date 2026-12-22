@@ -35,13 +35,13 @@ yarn dev               # Vorschau
 | Logo | `public/neorinth.svg` (Symbol), `public/neorinth-logo.svg` (mit Schriftzug), `public/neorinth-logo-hell.svg` (für dunkle Hintergründe). Browser-Tab: `public/favicon.ico`, `public/favicon-96.png`, `public/apple-touch-icon.png` |
 | Schrift | `src/assets/fonts` |
 | Symbole | `public/icons.js`, entsteht beim Bauen aus den verwendeten Namen |
-| Wallet-Widget | `public/widget`, wird direkt dort geändert. Quelltext der Vorlage zum Nachschlagen: `widget/source` |
+| Wallets (Keplr, MetaMask), Senden und Delegieren | `src/wallet` |
 | OFAC-Listen | `public/ofac`, auffrischen mit `scripts/update-ofac.sh` |
 
 ## Lizenz
 
 GPL-2.0, siehe `LICENSE`. Beruht auf quelloffener Software anderer Autoren und wurde im Dezember 2026 für Neorinth geändert: neues Design, nur eine Chain, keine fremden Dienste.
 
-Das Wallet-Widget steht unter der GPL-3.0, siehe `public/widget/LICENSE`. Auch es beruht auf quelloffener Software anderer Autoren, die Änderungen stehen in `widget/AENDERUNGEN.md`.
+Der Ordner `src/wallet` steht unter der GPL-3.0, siehe `src/wallet/LICENSE`. Er wurde im Dezember 2026 neu geschrieben und beruht auf einem quelloffenen Wallet-Widget anderer Autoren.
 
 Schrift: Inter (OFL). Symbole: Material Design Icons (Apache 2.0). Keplr und MetaMask sind Marken ihrer Inhaber.

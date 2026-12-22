@@ -103,7 +103,7 @@ const fields = [
     <div class="grid gap-4 lg:grid-cols-2 items-start">
       <section class="bg-base-100 rounded shadow p-5">
         <div class="flex items-center gap-3">
-          <img src="/widget/logos/metamask.png" alt="" class="w-10 h-10" />
+          <img src="/logos/metamask.png" alt="" class="w-10 h-10" />
           <h2 class="text-lg font-semibold text-main">MetaMask</h2>
         </div>
         <a v-if="openInMetamask" :href="openInMetamask" class="btn btn-primary w-full mt-5">
@@ -141,7 +141,7 @@ const fields = [
 
       <section class="bg-base-100 rounded shadow p-5">
         <div class="flex items-center gap-3">
-          <img src="/widget/logos/keplr-logo.svg" alt="" class="w-10 h-10" />
+          <img src="/logos/keplr.svg" alt="" class="w-10 h-10" />
           <h2 class="text-lg font-semibold text-main">Keplr</h2>
         </div>
         <button class="btn btn-primary w-full mt-5" @click="setupKeplr">{{ $t('wallet_setup.add_keplr') }}</button>

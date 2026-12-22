@@ -1,4 +1,5 @@
 import DOMPurify from 'dompurify';
+import { marked } from 'marked';
 
 // Texts from the chain (proposals, validators, transactions) can be written by anyone. Remove everything that could run code or imitate the page.
 export function sanitizeHtml(html: string): string {
@@ -7,6 +8,11 @@ export function sanitizeHtml(html: string): string {
     FORBID_TAGS: ['style', 'form', 'input', 'button', 'textarea', 'select', 'iframe', 'dialog'],
     FORBID_ATTR: ['style', 'id', 'name'],
   });
+}
+
+/** Markdown text from the chain as clean HTML. */
+export function renderMarkdown(text: string): string {
+  return sanitizeHtml(marked.parse(text, { async: false, gfm: true, breaks: true }));
 }
 
 // Link to a website given on the chain: only http(s), everything else (javascript:, data: …) is no link.

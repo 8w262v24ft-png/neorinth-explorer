@@ -96,6 +96,9 @@ export const useWalletStore = defineStore('walletStore', {
       const chainStore = useBlockchain();
       return toBech32(chainStore.current?.bech32Prefix || prefix, data);
     },
+    operatorAddress(): string {
+      return this.currentAddress && toBech32('neorinthvaloper', fromBech32(this.currentAddress).data);
+    },
     shortAddress() {
       const address: string = this.currentAddress;
       if (address.length > 4) {

@@ -1,5 +1,4 @@
 <script lang="ts" setup>
-import fetch from 'cross-fetch';
 import { onMounted, ref, computed, onUnmounted } from 'vue';
 import { useBlockchain, useFormatter, useStakingStore, useBaseStore } from '@/stores';
 import { consensusPubkeyToHexAddress } from '@/libs';
@@ -249,7 +248,7 @@ async function update() {
               style="margin: 2px"
             >
               <span class="flex flex-rows justify-between">
-                <span class="truncate">{{ showName(i, 'nil-Vote') }} </span>
+                <span class="truncate">{{ showName(Number(i), 'nil-Vote') }} </span>
                 <span>
                   <span
                     class="tooltip"

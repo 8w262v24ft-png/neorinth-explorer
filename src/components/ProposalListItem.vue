@@ -35,7 +35,13 @@ const voterStatusMap: Record<string, string> = {
 const proposalInfo = ref();
 
 function metaItem(metadata: string | undefined): { title: string; summary: string } {
-  return metadata ? JSON.parse(metadata) : {};
+  // Anyone can write this field, so it may be something else than JSON
+  try {
+    const { title, summary } = JSON.parse(metadata || '{}') || {};
+    return { title: String(title || ''), summary: String(summary || '') };
+  } catch {
+    return { title: '', summary: '' };
+  }
 }
 </script>
 <template>
@@ -110,7 +116,6 @@ function metaItem(metadata: string | undefined): { title: string; summary: strin
           <td v-if="statusMap?.[item?.status] === 'VOTING'" class="w-40">
             <div class="">
               <label
-                for="vote"
                 class="btn btn-xs btn-primary rounded-sm"
                 @click="
                   dialog.open('vote', {
@@ -191,7 +196,6 @@ function metaItem(metadata: string | undefined): { title: string; summary: strin
               </div>
             </div>
             <label
-              for="vote"
               class="btn btn-xs btn-primary rounded-sm"
               @click="
                 dialog.open('vote', {

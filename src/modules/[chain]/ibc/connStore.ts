@@ -1,15 +1,15 @@
 import { defineStore } from 'pinia';
 
 import { useBlockchain } from '@/stores';
-import type { IBCData } from '@chain-registry/types/ibc_data.schema';
+import type { IBCInfo } from '@/types';
 import router from '@/router';
 
 export const useIBCModule = defineStore('module-ibc', {
   state: () => {
     return {
-      info: [] as IBCData[],
+      info: [] as IBCInfo[],
       connectionId: '' as string,
-      registryConf: {} as IBCData,
+      registryConf: {} as IBCInfo,
     };
   },
   getters: {
@@ -37,7 +37,7 @@ export const useIBCModule = defineStore('module-ibc', {
   },
   actions: {
     fetchConnection(index: number) {
-      this.registryConf = this.info[index];
+      this.registryConf = this.info[index]!;
       const connId = this.isFirstChain
         ? this.registryConf.chain_1.connection_id
         : this.registryConf.chain_2.connection_id;

@@ -3,71 +3,34 @@ import { useWalletStore } from './useWalletStore';
 import { useBlockchain } from './useBlockchain';
 import router from '@/router';
 
-let CALLBACK: any = null;
+let callback: (() => void) | undefined;
 
 export const useTxDialog = defineStore('txDialogStore', {
-  state: () => {
-    return {
-      sender: '',
-      type: 'send',
-      endpoint: '',
-      params: '',
-    };
-  },
-  getters: {
-    walletAddress() {
-      return useWalletStore().currentAddress;
-    },
-    currentEndpoint() {
-      return useBlockchain().endpoint?.address;
-    },
-    blockchain() {
-      return useBlockchain();
-    },
-    hdPaths() {
-      return useBlockchain().defaultHDPath;
-    },
-  },
+  state: () => ({
+    opened: false,
+    sender: '',
+    type: 'send',
+    endpoint: '',
+    params: {} as Record<string, any>,
+  }),
   actions: {
-    setParams(param: any) {
-      this.params = JSON.stringify(param);
-    },
-    openWithArgument(
-      type: string,
-      sender: string,
-      endpoint: string,
-      param: any
-    ) {
+    open(type: string, params: Record<string, any>, onConfirmed?: () => void) {
       this.type = type;
-      this.sender = sender;
-      this.endpoint = endpoint;
-      this.params = JSON.stringify(param);
+      this.sender = useWalletStore().currentAddress;
+      this.endpoint = useBlockchain().endpoint?.address || '';
+      this.params = params;
+      callback = onConfirmed;
+      this.opened = true;
     },
-    open(type: string, param: any, callback?: Function) {
-      this.type = type;
-      this.sender = this.walletAddress;
-      this.endpoint = this.currentEndpoint || '';
-      this.params = JSON.stringify(param);
-      if (callback) {
-        CALLBACK = callback;
-      } else {
-        CALLBACK = undefined;
-      }
+    close() {
+      this.opened = false;
     },
-    view(tx: {
-      detail: {
-        eventType: string;
-        hash: string;
-      };
-    }) {
-      console.log(tx.detail);
-      if (tx.detail && tx.detail.hash) router.push({ path: `/${this.blockchain.chainName}/tx/${tx.detail.hash}` });
+    view(hash: string) {
+      this.close();
+      router.push({ path: `/${useBlockchain().chainName}/tx/${hash}` });
     },
-    confirmed(tx: any) {
-      console.log('confirmed:', tx);
-      if (CALLBACK) {
-        CALLBACK();
-      }
+    confirmed() {
+      callback?.();
     },
   },
 });

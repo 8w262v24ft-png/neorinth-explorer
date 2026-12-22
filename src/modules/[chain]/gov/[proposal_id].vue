@@ -1,7 +1,6 @@
 <script lang="ts" setup>
 import { computed } from '@vue/reactivity';
-import MdEditor from 'md-editor-v3';
-import { sanitizeHtml } from '@/libs/safe';
+import Markdown from '@/components/Markdown.vue';
 import ObjectElement from '@/components/dynamic/ObjectElement.vue';
 import { useBaseStore, useBlockchain, useFormatter, useGovStore, useStakingStore, useTxDialog } from '@/stores';
 import { PageRequest, type GovProposal, type GovVote, type PaginatedProposalDeposit, type Pagination } from '@/types';
@@ -205,12 +204,12 @@ function pageload(p: number) {
 }
 
 function metaItem(metadata: string | undefined): { title: string; summary: string } {
-  if (!metadata) {
-    return { title: '', summary: '' };
-  } else if (metadata.startsWith('{') && metadata.endsWith('}')) {
-    return JSON.parse(metadata);
-  }
-  return { title: metadata, summary: '' };
+  // Anyone can write this field, so it may be something else than JSON
+  try {
+    const { title, summary } = JSON.parse(metadata || '{}') || {};
+    return { title: String(title || ''), summary: String(summary || '') };
+  } catch {}
+  return { title: metadata || '', summary: '' };
 }
 </script>
 
@@ -234,16 +233,7 @@ function metaItem(metadata: string | undefined): { title: string; summary: strin
         <ObjectElement :value="proposal.content" />
       </div>
       <div v-if="proposal.summary">
-        <MdEditor no-mermaid no-katex no-prettier no-iconfont
-          :sanitize="sanitizeHtml"
-          :model-value="
-            format.multiLine(
-              proposal.summary
-            )
-          "
-          previewOnly
-          class="md-editor-recover"
-        ></MdEditor>
+        <Markdown :text="format.multiLine(proposal.summary)" />
       </div>
     </div>
     <!-- grid lg:!!grid-cols-3 auto-rows-max-->
@@ -270,13 +260,11 @@ function metaItem(metadata: string | undefined): { title: string; summary: strin
         </div>
         <div class="mt-6 grid grid-cols-2">
           <label
-            for="vote"
             class="btn btn-primary float-right btn-sm mx-1"
             @click="dialog.open('vote', { proposal_id })"
             >{{ $t('gov.btn_vote') }}</label
           >
           <label
-            for="deposit"
             class="btn btn-primary float-right btn-sm mx-1"
             @click="dialog.open('deposit', { proposal_id })"
             >{{ $t('gov.btn_deposit') }}</label

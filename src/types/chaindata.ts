@@ -1,6 +1,3 @@
-import type { Asset as RegistryAsset, DenomUnit as RegistryDenomUnit } from '@chain-registry/types';
-import type { Chain as RegistryChain, Endpoint as RegistryEndPoint } from '@chain-registry/types/chain.schema';
-
 export enum NetworkType {
   Mainnet,
   Testnet,
@@ -14,10 +11,27 @@ export enum EndpointType {
   // webgrpc
 }
 
-export interface Chain extends RegistryChain {}
-export interface Asset extends RegistryAsset {}
-export interface Endpoint extends RegistryEndPoint {}
-export interface DenomUnit extends RegistryDenomUnit {}
+export interface Endpoint {
+  address: string;
+  provider?: string;
+  archive?: boolean;
+}
+export interface DenomUnit {
+  denom: string;
+  exponent: number;
+  aliases?: string[];
+}
+export interface Asset {
+  name: string;
+  symbol: string;
+  base: string;
+  display: string;
+  denom_units: DenomUnit[];
+  type_asset?: string;
+  description?: string;
+  coingecko_id?: string;
+  logo_URIs?: { png?: string; svg?: string };
+}
 
 export interface LocalChainConfig {
   addr_prefix: string;

@@ -225,15 +225,14 @@ function mapAmount(events: { type: string; attributes: { key: string; value: str
 
     <!-- Assets -->
     <div class="bg-base-100 px-4 pt-3 pb-4 rounded mb-4 shadow">
-      <div class="flex justify-between">
+      <div class="flex flex-wrap justify-between gap-x-2">
         <h2 class="card-title mb-4">{{ $t('account.assets') }}</h2>
         <!-- button -->
-        <div class="flex justify-end mb-4 pr-5">
-          <label for="send" class="btn btn-primary btn-sm mr-2" @click="dialog.open('send', {}, updateEvent)">{{
+        <div class="flex justify-end mb-4 md:!pr-5">
+          <label class="btn btn-primary btn-sm mr-2" @click="dialog.open('send', {}, updateEvent)">{{
             $t('account.btn_send')
           }}</label>
           <label
-            for="transfer"
             class="btn btn-primary btn-sm"
             @click="
               dialog.open(
@@ -365,10 +364,10 @@ function mapAmount(events: { type: string; attributes: { key: string; value: str
       <div class="flex justify-between">
         <h2 class="card-title mb-4">{{ $t('account.delegations') }}</h2>
         <div class="flex justify-end mb-4">
-          <label for="delegate" class="btn btn-primary btn-sm mr-2" @click="dialog.open('delegate', {}, updateEvent)">{{
+          <label class="btn btn-primary btn-sm mr-2" @click="dialog.open('delegate', {}, updateEvent)">{{
             $t('account.btn_delegate')
           }}</label>
-          <label for="withdraw" class="btn btn-primary btn-sm" @click="dialog.open('withdraw', {}, updateEvent)">{{
+          <label class="btn btn-primary btn-sm" @click="dialog.open('withdraw', {}, updateEvent)">{{
             $t('account.btn_withdraw')
           }}</label>
         </div>
@@ -408,7 +407,6 @@ function mapAmount(events: { type: string; attributes: { key: string; value: str
               <td class="py-3">
                 <div v-if="v.balance" class="flex justify-end">
                   <label
-                    for="delegate"
                     class="btn btn-primary btn-xs mr-2"
                     @click="
                       dialog.open(
@@ -422,7 +420,6 @@ function mapAmount(events: { type: string; attributes: { key: string; value: str
                     >{{ $t('account.btn_delegate') }}</label
                   >
                   <label
-                    for="redelegate"
                     class="btn btn-primary btn-xs mr-2"
                     @click="
                       dialog.open(
@@ -436,7 +433,6 @@ function mapAmount(events: { type: string; attributes: { key: string; value: str
                     >{{ $t('account.btn_redelegate') }}</label
                   >
                   <label
-                    for="unbond"
                     class="btn btn-primary btn-xs"
                     @click="
                       dialog.open(

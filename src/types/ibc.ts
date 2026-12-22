@@ -1,7 +1,15 @@
 import type { PaginatedResponse } from '.';
-import type { IBCInfo as RegistryIBCInfo } from "@chain-registry/types"
 
-export interface IBCInfo extends RegistryIBCInfo { }
+interface IBCChain {
+  chain_name: string;
+  client_id: string;
+  connection_id: string;
+}
+export interface IBCInfo {
+  chain_1: IBCChain;
+  chain_2: IBCChain;
+  channels: any[];
+}
 
 export interface DenomTrace {
   path: string;

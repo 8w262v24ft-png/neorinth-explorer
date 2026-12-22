@@ -322,7 +322,6 @@ base.$subscribe((_, s) => {
                   </div>
                   <label
                     v-else
-                    for="delegate"
                     class="btn btn-xs btn-primary rounded-sm capitalize"
                     @click="
                       dialog.open('delegate', {

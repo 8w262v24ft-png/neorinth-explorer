@@ -229,7 +229,6 @@ function updateState() {
               <td>
                 <div>
                   <label
-                    for="delegate"
                     class="btn !btn-xs !btn-primary btn-ghost rounded-sm mr-2"
                     @click="
                       dialog.open('delegate', { validator_address: item.delegation.validator_address }, updateState)
@@ -238,7 +237,6 @@ function updateState() {
                     {{ $t('account.btn_delegate') }}
                   </label>
                   <label
-                    for="withdraw"
                     class="btn !btn-xs !btn-primary btn-ghost rounded-sm"
                     @click="
                       dialog.open('withdraw', { validator_address: item.delegation.validator_address }, updateState)
@@ -254,11 +252,10 @@ function updateState() {
       </div>
 
       <div class="grid grid-cols-2 gap-4 px-4 pb-6 mt-4">
-        <label for="send" class="btn btn-primary" @click="dialog.open('send', {}, updateState)">{{
+        <label class="btn btn-primary" @click="dialog.open('send', {}, updateState)">{{
           $t('account.btn_send')
         }}</label>
         <label
-          for="delegate"
           class="btn !bg-transparent !border-primary !text-primary hover:!bg-primary/10"
           @click="dialog.open('delegate', {}, updateState)"
           >{{ $t('account.btn_delegate') }}</label

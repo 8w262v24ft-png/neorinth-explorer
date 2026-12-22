@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { safeUrl } from '@/libs/safe';
-import { parseCoins } from '@cosmjs/stargate';
+import { parseCoins } from '@cosmjs/amino';
 import {
   useBankStore,
   useBlockchain,
@@ -231,7 +231,6 @@ function mapDelegators(messages: any[]) {
                 {{ v.description?.identity || '-' }}
               </div>
               <label
-                for="delegate"
                 class="btn btn-primary btn-sm w-full"
                 @click="
                   dialog.open('delegate', {
@@ -419,7 +418,6 @@ function mapDelegators(messages: any[]) {
           </div>
           <div class="">
             <label
-              for="withdraw_commission"
               class="btn btn-primary w-full"
               @click="
                 dialog.open('withdraw_commission', {

@@ -1,24 +1,11 @@
 <script setup lang="ts">
-import { useRoute } from 'vue-router';
-import { addToKeplr } from '@/libs/keplr';
-import { useBaseStore, useBlockchain, useDashboard, useWalletStore, useStorageStore } from '@/stores';
+import ConnectWallet from '@/wallet/ConnectWallet.vue';
+import { useWalletStore, useStorageStore } from '@/stores';
 import { Icon } from '@iconify/vue';
 import { ref, computed } from 'vue';
 
-// Das Wallet-Widget ruft dies auf, wenn Keplr die Chain noch nicht kennt
-(window as any).neorinthKeplr = () => addToKeplr(chainStore.current || Object.values(useDashboard().chains)[0]);
-
-const route = useRoute();
 const walletStore = useWalletStore();
-const chainStore = useBlockchain();
-const baseStore = useBaseStore();
 const storageStore = useStorageStore();
-// walletStore.$subscribe((m, s) => {
-//   console.log(m, s);
-// });
-function walletStateChange(res: any) {
-  walletStore.setConnectedWallet(res.detail?.value);
-}
 let showCopyToast = ref(0);
 async function copyAdress(address: string) {
   try {
@@ -38,15 +25,6 @@ const tipMsg = computed(() => {
   return showCopyToast.value === 2
     ? { class: 'error', msg: 'Copy Error!' }
     : { class: 'success', msg: 'Copy Success!' };
-});
-
-const params = computed(() => {
-  if (chainStore.chainName == 'side') {
-    return JSON.stringify({
-      wallet: ['okex', 'unisat'],
-    });
-  }
-  return '';
 });
 </script>
 
@@ -68,7 +46,7 @@ const params = computed(() => {
         for="NeorinthConnectWallet"
         class="btn btn-sm btn-primary"
       >
-        <Icon icon="mdi:wallet" /><span class="ml-1 block">Connect Wallet</span>
+        <Icon icon="mdi:wallet" /><span class="ml-1 block">{{ $t('connect.title') }}</span>
       </label>
       <div class="px-2 mb-1 text-base-content/70 font-semibold">
         {{ walletStore.connectedWallet?.wallet }}
@@ -132,20 +110,6 @@ const params = computed(() => {
     </div>
   </div>
   <Teleport to="body">
-    <neorinth-connect-wallet
-      :chain-id="baseStore.currentChainId || 'cosmoshub-4'"
-      :hd-path="chainStore.defaultHDPath"
-      :addr-prefix="chainStore.current?.bech32Prefix || 'cosmos'"
-      @connect="walletStateChange"
-      @keplr-config="walletStore.suggestChain()"
-      :params="params"
-    />
+    <ConnectWallet />
   </Teleport>
 </template>
-
-<style>
-.neorinth-connect-btn,
-.neorinth-connect-dropdown {
-  display: none !important;
-}
-</style>

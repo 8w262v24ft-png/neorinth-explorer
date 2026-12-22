@@ -128,23 +128,13 @@ html[data-theme='dark'] {
   @apply bg-primary/10 text-primary;
 }
 
-/* The wallet widget injects its own Tailwind build, whose defaults would win otherwise. */
-#app .rounded {
-  border-radius: 0.75rem;
-}
-#app .rounded-md {
-  border-radius: 0.625rem;
-}
-#app .rounded-sm {
-  border-radius: 0.5rem;
-}
-#app .shadow {
-  box-shadow: 0 0 0 1px var(--line);
-}
 #app .dropdown-content.shadow,
 #app .modal-box {
   box-shadow: 0 0 0 1px var(--line), 0 12px 32px rgb(0 0 0 / 16%);
 }
 #app .input {
   border-color: var(--line);
+}
+.checkbox {
+  border-radius: 0.375rem;
 }

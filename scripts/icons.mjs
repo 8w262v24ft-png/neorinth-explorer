@@ -1,4 +1,4 @@
-// Collects the icons used by the app and the wallet widget into public/icons.js, so none are loaded from the internet.
+// Collects the icons used by the app into public/icons.js, so none are loaded from the internet.
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -13,7 +13,6 @@ const walk = (dir) => {
   }
 };
 walk(path.join(root, 'src'));
-walk(path.join(root, 'public/widget'));
 const names = new Set();
 for (const f of files) for (const m of fs.readFileSync(f, 'utf8').matchAll(/["'`]mdi[:-]([a-z0-9-]+)["'`]/g)) names.add(m[1]);
 const out = { prefix: 'mdi', width: mdi.width, height: mdi.height, icons: {} };

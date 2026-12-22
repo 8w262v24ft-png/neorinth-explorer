@@ -1,8 +1,7 @@
 <script lang="ts" setup>
 import { isBech32Address } from '@/libs/utils';
 import { useBlockchain, useFormatter } from '@/stores';
-import MdEditor from 'md-editor-v3';
-import { sanitizeHtml } from '@/libs/safe';
+import Markdown from '@/components/Markdown.vue';
 import { computed, ref } from 'vue';
 
 import { fromBase64, toHex } from '@cosmjs/encoding';
@@ -45,7 +44,7 @@ const isConvertable = computed(() => {
 });
 </script>
 <template>
-  <MdEditor no-mermaid no-katex no-prettier no-iconfont v-if="isMD()" :sanitize="sanitizeHtml" :model-value="format.multiLine(value)" previewOnly class="md-editor-recover"></MdEditor>
+  <Markdown v-if="isMD()" :text="format.multiLine(value)" />
   <span v-else-if="isAddress()" class="flex">
     <RouterLink :to="`/${chainStore.chainName}/account/${text}`">{{ text }}</RouterLink>
   </span>
@@ -69,74 +68,3 @@ const isConvertable = computed(() => {
     </span>
   </span>
 </template>
-
-<style lang="scss">
-.md-editor-recover {
-  .h1,
-  h1 {
-    font-size: 2rem;
-  }
-  .h2,
-  h2 {
-    font-size: 1.5rem;
-  }
-  .h1,
-  .h2,
-  .h3,
-  .h4,
-  .h5,
-  .h6,
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6 {
-    margin-top: 0;
-    margin-bottom: 0.5rem;
-    font-weight: 500;
-    line-height: 1.2;
-  }
-  ul {
-    display: block;
-    list-style-type: disc;
-    margin-block-start: 1em;
-    margin-block-end: 1em;
-    margin-inline-start: 0px;
-    margin-inline-end: 0px;
-    padding-inline-start: 40px;
-  }
-  dl,
-  ol,
-  ul {
-    margin-top: 0;
-  }
-  address,
-  dl,
-  ol,
-  ul {
-    margin-bottom: 1rem;
-  }
-  p {
-    margin-top: 0;
-    margin-bottom: 1rem;
-  }
-  a {
-    color: hsl(var(--p)) !important;
-  }
-  .h1 > a,
-  .h2 > a,
-  .h3 > a,
-  .h4 > a,
-  .h5 > a,
-  .h6 > a,
-  h1 > a,
-  h2 > a,
-  h3 > a,
-  h4 > a,
-  h5 > a,
-  h6 > a {
-    color: inherit !important;
-  }
-}
-</style>
