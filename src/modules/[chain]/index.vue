@@ -72,6 +72,12 @@ blockchain.$subscribe((m, s) => {
   }
 });
 // wallet box
+const walletTiles = computed(() => [
+  { title: 'account.balance', token: walletStore.balanceOfStakingToken },
+  { title: 'module.staking', token: walletStore.stakingAmount },
+  { title: 'index.reward', token: walletStore.rewardAmount },
+  { title: 'index.unbonding', token: walletStore.unbondingAmount },
+]);
 const change = computed(() => {
   const token = walletStore.balanceOfStakingToken;
   return token ? format.priceChanges(token.denom) : 0;
@@ -93,22 +99,22 @@ function updateState() {
 </script>
 
 <template>
-  <div>
-    <section class="hero-band rounded px-5 py-7 md:!px-8 md:!py-9 mb-4">
+  <div class="flex flex-col gap-4">
+    <section class="hero-band order-first rounded px-5 py-7 md:!px-8 md:!py-9">
       <h1 class="text-white text-2xl md:!text-[32px] leading-tight font-semibold mb-4">
         {{ blockchain.current?.prettyName || chain }} {{ $t('home.title') }}
       </h1>
       <NavbarSearch class="max-w-3xl" />
     </section>
 
-    <div class="grid gap-4 xl:!grid-cols-2 mb-4">
+    <div class="grid order-first gap-4 xl:!grid-cols-2">
       <div class="grid grid-cols-2 gap-2">
         <CardStatisticsVertical v-for="item in tiles" :key="item.title" v-bind="item" :title="$t(item.title)" />
       </div>
       <div class="bg-base-100 rounded p-4"><BlockActivityChart /></div>
     </div>
 
-    <div class="grid gap-4 lg:!grid-cols-[300px_minmax(0,1fr)] items-start mb-4">
+    <div class="grid gap-4 lg:!grid-cols-[300px_minmax(0,1fr)] items-start">
       <section class="min-w-0">
         <h2 class="text-lg font-semibold text-main mb-3">{{ $t('home.latest_blocks') }}</h2>
         <div class="grid gap-2">
@@ -128,10 +134,9 @@ function updateState() {
       </section>
     </div>
 
-
     <div
       v-if="blockchain.supportModule('governance')"
-      class="bg-base-100 rounded mt-4 shadow"
+      class="bg-base-100 rounded shadow"
     >
       <div class="px-4 pt-4 pb-2 text-lg font-semibold text-main">
         {{ $t('index.active_proposals') }}
@@ -150,7 +155,8 @@ function updateState() {
       </template>
     </div>
 
-    <div class="bg-base-100 rounded mt-4 shadow">
+    <!-- Handy: verbundene Wallet direkt unter die Aktivität, vor die neuesten Blöcke -->
+    <div class="bg-base-100 rounded shadow" :class="{ 'max-lg:-order-1': walletStore.currentAddress }" data-test="wallet-box">
       <div class="flex justify-between px-4 pt-4 pb-2 text-lg font-semibold text-main">
         <span class="truncate">{{ walletStore.currentAddress || 'Not Connected' }}</span>
         <RouterLink
@@ -160,36 +166,11 @@ function updateState() {
           >{{ $t('index.more') }}</RouterLink
         >
       </div>
-      <div
-        class="grid grid-cols-1 md:!grid-cols-4 auto-cols-auto gap-4 px-4 pb-6"
-      >
-        <div class="bg-base-200 rounded-sm px-4 py-3">
-          <div class="text-sm mb-1">{{ $t('account.balance') }}</div>
-          <div class="text-lg font-semibold text-main">
-            {{ format.formatToken(walletStore.balanceOfStakingToken) }}
-          </div>
-          <div class="text-sm" :class="color">${{ format.tokenValue(walletStore.balanceOfStakingToken) }}</div>
-        </div>
-        <div class="bg-base-200 rounded-sm px-4 py-3">
-          <div class="text-sm mb-1">{{ $t('module.staking') }}</div>
-          <div class="text-lg font-semibold text-main">
-            {{ format.formatToken(walletStore.stakingAmount) }}
-          </div>
-          <div class="text-sm" :class="color">${{ format.tokenValue(walletStore.stakingAmount) }}</div>
-        </div>
-        <div class="bg-base-200 rounded-sm px-4 py-3">
-          <div class="text-sm mb-1">{{ $t('index.reward') }}</div>
-          <div class="text-lg font-semibold text-main">
-            {{ format.formatToken(walletStore.rewardAmount) }}
-          </div>
-          <div class="text-sm" :class="color">${{ format.tokenValue(walletStore.rewardAmount) }}</div>
-        </div>
-        <div class="bg-base-200 rounded-sm px-4 py-3">
-          <div class="text-sm mb-1">{{ $t('index.unbonding') }}</div>
-          <div class="text-lg font-semibold text-main">
-            {{ format.formatToken(walletStore.unbondingAmount) }}
-          </div>
-          <div class="text-sm" :class="color">${{ format.tokenValue(walletStore.unbondingAmount) }}</div>
+      <div class="grid grid-cols-2 md:!grid-cols-4 gap-2 md:!gap-4 px-4 pb-4 md:!pb-6">
+        <div v-for="item in walletTiles" :key="item.title" class="bg-base-200 rounded-sm px-3 md:!px-4 py-3 min-w-0">
+          <div class="text-sm mb-1">{{ $t(item.title) }}</div>
+          <div class="text-base md:!text-lg font-semibold text-main break-words">{{ format.formatToken(item.token) }}</div>
+          <div v-if="format.tokenValueNumber(item.token)" class="text-sm" :class="color">${{ format.tokenValue(item.token) }}</div>
         </div>
       </div>
 
@@ -251,7 +232,7 @@ function updateState() {
         </table>
       </div>
 
-      <div class="grid grid-cols-2 gap-4 px-4 pb-6 mt-4">
+      <div class="grid grid-cols-2 gap-2 md:!gap-4 px-4 pb-4 md:!pb-6 md:!mt-4">
         <label class="btn btn-primary" @click="dialog.open('send', {}, updateState)">{{
           $t('account.btn_send')
         }}</label>
@@ -266,7 +247,7 @@ function updateState() {
       </div>
     </div>
 
-    <div class="bg-base-100 rounded mt-4">
+    <div class="bg-base-100 rounded">
       <div class="px-4 pt-4 pb-2 text-lg font-semibold text-main">
         {{ $t('index.app_versions') }}
       </div>
@@ -280,7 +261,7 @@ function updateState() {
       <div class="h-4"></div>
     </div>
 
-    <div class="bg-base-100 rounded mt-4">
+    <div class="bg-base-100 rounded">
       <div class="px-4 pt-4 pb-2 text-lg font-semibold text-main">
         {{ $t('index.node_info') }}
       </div>
